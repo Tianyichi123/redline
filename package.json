@@ -1,0 +1,42 @@
+{
+  "name": "@redline/dsh",
+  "version": "0.2.1",
+  "description": "Redline preview and post-edit capture for DeepSeek Harness.",
+  "type": "module",
+  "exports": {
+    ".": "./native.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "native.js",
+    "runtime"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "author": "Tianyichi123",
+  "homepage": "https://github.com/Tianyichi123/redline",
+  "keywords": [
+    "dsh-plugin",
+    "redline",
+    "web",
+    "visual-review"
+  ]
+}

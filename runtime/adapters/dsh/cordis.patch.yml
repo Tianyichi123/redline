@@ -1,0 +1,12 @@
+- insert:
+    - id: redline-studio
+      name: '@redline/dsh'
+      config: {}
+    - id: redline-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: redline
+        transport: stdio
+        command: redline
+        args: ["--mcp-only"]
+        failOnStartupError: false

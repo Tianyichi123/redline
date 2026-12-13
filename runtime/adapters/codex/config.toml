@@ -1,0 +1,4 @@
+# For a PATH installation. Use init for absolute paths and a fixed project root.
+[mcp_servers.redline]
+command = "redline"
+args = ["--mcp-only"]

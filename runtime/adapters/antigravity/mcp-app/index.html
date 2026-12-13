@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redline · Frame review</title>
+<style>
+:root{color-scheme:dark;--red:#ff625b;--line:#ffffff1a;--muted:#a4a6af;--surface:#191b22}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#0c0d11;color:#f4f4f7;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:920px;margin:auto;border:1px solid var(--line);background:linear-gradient(145deg,#1a1b21,#101116 54%);border-radius:16px;overflow:hidden}
+header,footer,.row,.files{display:flex;align-items:center;gap:10px}
+header{padding:14px 17px;border-bottom:1px solid var(--line)}
+svg{display:block;flex-shrink:0}
+h1{margin:0;font-size:15px;font-weight:620;letter-spacing:-.3px}
+h1 span{font-weight:450;color:var(--muted);margin-left:7px}
+#status{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
+#status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#status[data-state=live]:before{background:#6ee4a2;box-shadow:0 0 8px #39fc8d80}
+#status[data-state=error]:before{background:var(--red)}
+button,select,.file{font:inherit;font-size:12px;color:inherit;background:#ffffff06;border:1px solid var(--line);border-radius:8px;min-height:32px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover,.file:hover{background:#ffffff12;border-color:#ffffff38}
+:focus-visible,.file:focus-within{outline:2px solid var(--red);outline-offset:2px}
+.files{margin:12px 16px;flex-wrap:wrap}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.row{margin:14px 16px 10px}
+.row label{flex:1;min-width:0;display:flex;gap:8px;align-items:center}
+select{min-width:0;width:100%;text-overflow:ellipsis;background:var(--surface)}
+b,.caption{font:600 11px/1.3 ui-monospace,monospace;letter-spacing:.08em}
+#right b,.caption{color:var(--red)}
+#stage{--split:50%;width:calc(100% - 32px);max-width:calc(var(--ratio,1.65) * 405px);margin:0 auto;position:relative;isolation:isolate;border-radius:10px;overflow:hidden;
+  aspect-ratio:var(--ratio,1.65);max-height:405px;min-height:158px;border:1px solid var(--line);
+  touch-action:none;user-select:none;background:radial-gradient(#ffffff12 1px,transparent 1px) #090a0e 0 0/14px 14px}
+#stage[data-pair]{cursor:ew-resize}
+#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;background:#090a0e}
+#stage[data-pair] #imgB{clip-path:inset(0 0 0 var(--split))}
+#divider{pointer-events:none;position:absolute;left:var(--split);inset-block:0;width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 12px #fff6}
+#divider svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 2px 9px #0008}
+#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--muted);padding:16px;font-size:12px}
+#empty strong{margin:6px;font-size:14px;color:white}
+footer{padding:8px 17px 13px;font-size:11px;color:var(--muted)}
+#percent{margin-left:auto;font-variant-numeric:tabular-nums}
+#feedback{padding:14px 16px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;background:#ffffff02}
+#text{flex:1;min-width:0}
+#crop{max-width:42%;max-height:126px;object-fit:contain;background:#0c0d11;border-radius:8px;border:1px solid var(--line)}
+#note{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;max-height:84px;overflow:auto}
+#source{overflow-wrap:anywhere;color:var(--muted);margin-top:6px;font:11px/1.3 ui-monospace,monospace}
+#notes{margin-top:8px}
+#error{padding:0 16px 12px;color:#ff9d95;overflow-wrap:anywhere}
+@media(max-width:480px){
+  h1 span{display:none}header{padding:10px}.row,.files{margin:10px;gap:6px}.row label{gap:4px}
+  #feedback{padding:12px;gap:10px;flex-wrap:wrap}#text{flex-basis:100%}#crop{max-width:100%;max-height:164px}
+  #stage{width:calc(100% - 20px)}footer{padding:8px 10px}select,button,.file{padding:5px 7px}
+}
+</style>
+</head>
+<body>
+<main aria-label="Redline frame review">
+  <header>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 20 2-6L17 2l5 5L10 19l-7 2Z" fill="#ff453a"/><path d="m14 5 5 5M4 20l5-2-4-4Z" stroke="#fff" stroke-width="1.5"/><path d="M13 21h9" stroke="#fff" stroke-width="2"/></svg>
+    <h1>Redline<span>Frame review</span></h1>
+    <span id="status" role="status">Local files</span>
+    <button id="refresh" hidden>Refresh</button>
+  </header>
+  <div id="files" class="files" hidden>
+    <label class="file">Load A<input type="file" id="fileA" accept="image/png"></label>
+    <label class="file">Load B<input type="file" id="fileB" accept="image/png"></label>
+    <label class="file">Load crop<input type="file" id="fileCrop" accept="image/png"></label>
+  </div>
+  <div class="row" id="pickers" hidden>
+    <label><b>A</b><select id="a" aria-label="Frame A"></select></label>
+    <button id="swap" title="Swap frames" aria-label="Swap frames">⇄</button>
+    <label id="right"><b>B</b><select id="b" aria-label="Frame B"></select></label>
+  </div>
+  <div id="stage" role="slider" aria-label="Frame comparison divider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <img id="imgA" alt="Frame A" hidden><img id="imgB" alt="Frame B" hidden>
+    <div id="divider" hidden>
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="16" fill="#14151a" stroke="white"/><path d="m14 13-4 4 4 4m6-8 4 4-4 4" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div id="empty"><strong>Compare two frames</strong><span id="hint">Choose two local PNGs to get started.</span></div>
+  </div>
+  <footer><span id="meta">Images stay in this view</span><span id="percent"></span></footer>
+  <p id="error" role="alert" hidden></p>
+  <section id="feedback" aria-label="Red-pen feedback">
+    <img id="crop" alt="Annotated crop" hidden>
+    <div id="text">
+      <div class="caption">Red pen <span id="count"></span></div>
+      <select id="notes" aria-label="Annotation" hidden></select>
+      <p id="note">Load a red-pen crop to review it alongside your frames.</p>
+      <div id="source"></div>
+    </div>
+  </section>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const embedded = parent !== window
+const stage = $('stage')
+const requests = new Map()
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
+let cropRevision = 0, generation = 0, stopped = false
+let nextId = 0, epoch = 0, split = 50, notes = [], host, hostOrigin, lastSize = ''
+function state(label, kind = '') {
+  $('status').textContent = label
+  $('status').dataset.state = kind
+}
+function problem(message = '') {
+  $('error').textContent = message
+  $('error').hidden = !message
+}
+function show(img, url) {
+  img.hidden = !url
+  if (url) img.src = url
+  else img.removeAttribute('src')
+}
+function png(data) {
+  if (typeof data !== 'string' || data.length > 32 * 1024 * 1024 ||
+    !/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(data)) throw new Error('Invalid PNG data.')
+  return 'data:image/png;base64,' + data
+}
+function slide(value) {
+  split = Math.max(0, Math.min(100, value))
+  stage.style.setProperty('--split', split + '%')
+  stage.setAttribute('aria-valuenow', String(Math.round(split)))
+  $('percent').textContent = stage.hasAttribute('data-pair') ? Math.round(split) + '%' : ''
+}
+function layout() {
+  const n = Number(!$('imgA').hidden) + Number(!$('imgB').hidden)
+  $('empty').hidden = n > 0
+  $('divider').hidden = n !== 2
+  stage.toggleAttribute('data-pair', n === 2)
+  stage.setAttribute('aria-disabled', String(n !== 2))
+  stage.tabIndex = n === 2 ? 0 : -1
+  $('meta').textContent = n === 2 ? 'Drag the divider or use the arrow keys' :
+    n === 1 ? 'Add a second visual frame to compare' : embedded ? 'Waiting for visual frames' : 'Images stay in this view'
+  const image = $('imgA').hidden ? $('imgB') : $('imgA')
+  if (image.naturalHeight) stage.style.setProperty('--ratio', image.naturalWidth / image.naturalHeight)
+  slide(split)
+}
+for (const id of ['imgA','imgB','crop']) {
+  $(id).onerror = () => { show($(id)); problem('Could not decode the selected PNG.'); layout() }
+  $(id).onload = layout
+}
+function move(e) {
+  const rect = stage.getBoundingClientRect()
+  slide((e.clientX - rect.left) / rect.width * 100)
+}
+stage.onpointerdown = e => {
+  if (e.button !== 0 || !e.isPrimary || $('divider').hidden) return
+  stage.setPointerCapture(e.pointerId)
+  move(e)
+}
+stage.onpointermove = e => { if (stage.hasPointerCapture(e.pointerId)) move(e) }
+stage.onkeydown = e => {
+  if ($('divider').hidden) return
+  const value = { ArrowLeft: split-2, ArrowRight: split+2, Home: 0, End: 100 }[e.key]
+  if (value !== undefined) { e.preventDefault(); slide(value) }
+}
+async function pickNote() {
+  const revision = ++cropRevision
+  const item = notes[$('notes').selectedIndex]
+  show($('crop'))
+  $('note').textContent = item ? item.user_note || 'See the marked area.' : 'No pending annotations.'
+  const target = item?.target_elements?.[0]
+  const src = target?.source
+  $('source').textContent = src ? (src.source_confidence === 'heuristic_search' || src.viaAncestor ? '≈ ' : '') +
+    src.fileName + (src.lineNumber ? ':' + src.lineNumber : '') : target?.selector || ''
+  if (!item) return
+  try {
+    const url = item.annotated_crop_image_base64 ? png(item.annotated_crop_image_base64)
+      : await imageResource('crop', item.annotation_id)
+    if (revision === cropRevision) show($('crop'), url)
+  } catch (e) { if (revision === cropRevision) problem(e.message) }
+}
+function annotations(items) {
+  notes = items.filter(item => uuid.test(item?.annotation_id) && typeof item.user_note === 'string')
+  $('count').textContent = ' / ' + notes.length
+  $('notes').replaceChildren(...notes.map((item, index) => new Option(
+    (index + 1) + ' · ' + (item.user_note || item.target_elements?.[0]?.selector || 'Marked area').slice(0, 70), index)))
+  $('notes').hidden = notes.length < 2
+  void pickNote()
+}
+$('notes').onchange = () => { problem(); void pickNote() }
+
+// MCP Apps bridge. The View initiates the handshake. Only the embedding
+// parent can answer, and only PNG resources for a listed UUID may be read.
+function post(message) {
+  parent.postMessage({ jsonrpc: '2.0', ...message }, hostOrigin && hostOrigin !== 'null' ? hostOrigin : '*')
+}
+function request(method, params) {
+  if (stopped) return Promise.reject(new Error('View closed.'))
+  return new Promise((resolve, reject) => {
+    const id = ++nextId
+    const timer = setTimeout(() => {
+      requests.delete(id)
+      reject(new Error('The MCP host did not respond.'))
+    }, 10000)
+    requests.set(id, { timer, resolve, reject })
+    post({ method, params, id })
+  })
+}
+function data(result) {
+  if (result?.isError) throw new Error('The Redline request failed.')
+  if (result?.structuredContent) return result.structuredContent
+  const content = result?.content?.find(c => c.type === 'text')
+  return content ? JSON.parse(content.text) : {}
+}
+async function resource(uri, type) {
+  if (!host?.serverResources) throw new Error('Use Alt+T in your preview. This host cannot read resources.')
+  const result = await request('resources/read', { uri })
+  const part = result?.contents?.find(c => c.uri === uri && c.mimeType === type)
+  if (!part) throw new Error('Missing Redline resource.')
+  return part
+}
+async function imageResource(kind, id) {
+  if (!id) return ''
+  if (!uuid.test(id)) throw new Error('Invalid image ID.')
+  const part = await resource('redline://' + kind + '/' + id, 'image/png')
+  return png(part.blob)
+}
+async function pair() {
+  const revision = ++epoch
+  const left = $('a').value, right = $('b').value
+  show($('imgA'))
+  show($('imgB'))
+  layout()
+  $('hint').textContent = !host?.serverResources ? 'Open Alt+T in the Redline preview to compare frames.'
+    : left ? 'Loading frames…' : 'Capture a snapshot with your local preview visible.'
+  try {
+    const [a, b] = await Promise.all([imageResource('frame', left), imageResource('frame', left !== right ? right : '')])
+    if (revision !== epoch) return
+    show($('imgA'), a)
+    show($('imgB'), b)
+    layout()
+  } catch (e) {
+    if (revision === epoch) { $('hint').textContent = 'Frame unavailable.'; problem(e.message) }
+  }
+}
+function snapshots(items) {
+  const visual = items.filter(f => f?.visual_captured && uuid.test(f.snapshot_id))
+  for (const id of ['a','b']) {
+    $(id).replaceChildren(...visual.map(f => new Option(f.label + ' · ' +
+      new Date(f.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}), f.snapshot_id)))
+  }
+  $('pickers').hidden = visual.length < 2
+  if (visual.length) $('a').selectedIndex = Math.min(1, visual.length - 1)
+  return pair()
+}
+for (const id of ['a','b']) $(id).onchange = () => { problem(); void pair() }
+$('swap').onclick = () => {
+  const old = $('a').value
+  $('a').value = $('b').value
+  $('b').value = old
+  problem()
+  void pair()
+}
+async function refresh(initial = {}) {
+  const current = ++generation
+  ++epoch
+  ++cropRevision
+  problem()
+  const fetchData = async (name, args, key) => {
+    // The host may have truncated an old tool card, or the note may have
+    // been resolved since. Always prefer the live, image-free queue.
+    if (key === 'annotations' && host?.serverResources) {
+      try {
+        const part = await resource('redline://pending', 'application/json')
+        const list = JSON.parse(part.text).annotations
+        if (Array.isArray(list)) return list
+      } catch { /* A host may only allow tools or specific resource types. */ }
+    }
+    if (Array.isArray(initial[key])) return initial[key]
+    if (!host?.serverTools) return []
+    const result = data(await request('tools/call', { name, arguments: args }))
+    if (!Array.isArray(result[key])) throw new Error('Unexpected response from Redline.')
+    return result[key]
+  }
+  const results = await Promise.allSettled([
+    fetchData('list_visual_snapshots', { limit: 50 }, 'snapshots'),
+    fetchData('get_pending_annotations', {}, 'annotations')
+  ])
+  if (current !== generation) return
+  try {
+    const [frames, queue] = results
+    if (frames.status === 'fulfilled') void snapshots(frames.value)
+    if (queue.status === 'fulfilled') annotations(queue.value)
+    for (const r of results) if (r.status === 'rejected') problem(r.reason.message)
+  } catch (e) { problem(e.message) }
+}
+function resize() {
+  if (!host || stopped) return
+  const { width, height } = document.querySelector('main').getBoundingClientRect()
+  const size = Math.ceil(width) + 'x' + Math.ceil(height)
+  if (lastSize === size) return
+  lastSize = size
+  post({ method: 'ui/notifications/size-changed', params: { width: Math.ceil(width), height: Math.ceil(height) } })
+}
+let kick, observer
+async function connect() {
+  state('Connecting')
+  const result = await request('ui/initialize', {
+    protocolVersion: '2026-01-26', appInfo: { name: 'Redline', version: '0.1.0' }, appCapabilities: { availableDisplayModes: ['inline'] }
+  })
+  if (!result?.hostCapabilities) throw new Error('Unsupported host response.')
+  host = result.hostCapabilities
+  state('Connected', 'live')
+  $('refresh').hidden = !host.serverTools && !host.serverResources
+  $('refresh').onclick = () => refresh()
+  post({ method: 'ui/notifications/initialized', params: {} })
+  resize()
+  observer = new ResizeObserver(resize)
+  observer.observe(document.querySelector('main'))
+  kick = setTimeout(() => refresh(), 250)
+}
+window.addEventListener('message', e => {
+  if (stopped || !embedded || e.source !== parent || (hostOrigin && e.origin !== hostOrigin)) return
+  const msg = e.data
+  if (!msg || msg.jsonrpc !== '2.0') return
+  const call = requests.get(msg.id)
+  if (call && !msg.method) {
+    requests.delete(msg.id)
+    clearTimeout(call.timer)
+    hostOrigin = e.origin
+    if (msg.error) call.reject(new Error('MCP request failed. Refresh to try again.'))
+    else call.resolve(msg.result)
+  } else if (host && msg.method === 'ui/notifications/tool-result') {
+    clearTimeout(kick)
+    try { void refresh(data(msg.params)) } catch { void refresh() }
+  } else if (msg.method === 'ping' && msg.id !== undefined) {
+    post({ id: msg.id, result: {} })
+  } else if (msg.method === 'ui/resource-teardown') {
+    clearTimeout(kick)
+    stopped = true
+    ++epoch
+    ++generation
+    ++cropRevision
+    observer?.disconnect()
+    for (const call of requests.values()) { clearTimeout(call.timer); call.reject(new Error('View closed.')) }
+    requests.clear()
+    post({ id: msg.id, result: {} })
+  }
+})
+function localFiles() {
+  $('files').hidden = false
+  for (const [input, output] of [['fileA','imgA'],['fileB','imgB'],['fileCrop','crop']]) {
+    $(input).onchange = () => {
+      const file = $(input).files[0]
+      if (!file) return
+      if (file.type !== 'image/png' || file.size > 24 * 1024 * 1024) return problem('Choose a PNG up to 24 MiB.')
+      const reader = new FileReader()
+      reader.onload = () => {
+        problem()
+        show($(output), reader.result)
+        if (output === 'crop') $('note').textContent = file.name
+        layout()
+      }
+      reader.onerror = () => problem('Could not open this file.')
+      reader.readAsDataURL(file)
+    }
+  }
+}
+layout()
+if (embedded) {
+  $('hint').textContent = 'Connecting to Redline…'
+  connect().catch(e => { state('Offline', 'error'); problem(e.message); localFiles() })
+} else localFiles()
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+- insert:
+    - id: redline-studio
+      name: '@redline/dsh'
+      config: {}
