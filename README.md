@@ -57,6 +57,10 @@ npx redline start --target http://localhost:5173 --port 4399 --no-open
 
 Use the **Preview** URL printed in the terminal. Redline binds to `127.0.0.1`, tries port `4399` and increments on collision. By default it probes `5173 → 3000 → 3001 → 4321 → 8080 → 8000`. If several apps are running, pin the target. Pass an HTTP(S) origin without a path. Open a route such as `/pricing` on the proxy. The offline page retries automatically.
 
+Download the main edition or get a host-specific plugin package.
+
+[Main edition (Chinese)](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0) · [Codex](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-codex) · [DSH](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-dsh) · [Antigravity](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-antigravity)
+
 ## Connect your editor
 
 Run the commands in the same project as the proxy. `--root /absolute/path/to/app` selects a different project explicitly. **Check this path before enabling an agent.** It controls lookup, storage and restore. Keep the CLI at a stable path since init records absolute paths to Node, the launcher and the project. A no-save install can disappear after dependency updates.

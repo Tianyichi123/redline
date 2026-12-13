@@ -1,0 +1,10 @@
+{
+  "name": "redline",
+  "interface": { "displayName": "Redline 插件" },
+  "plugins": [{
+    "name": "redline-codex",
+    "source": { "source": "local", "path": "./plugins/redline-codex" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Developer Tools"
+  }]
+}

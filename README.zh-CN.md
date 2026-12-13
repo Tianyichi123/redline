@@ -57,6 +57,10 @@ npx redline start --target http://localhost:5173 --port 4399 --no-open
 
 打开终端打印的 **Preview** 地址。代理只监听 `127.0.0.1`，默认从 `4399` 开始找空闲端口。省略目标地址时依次探测 `5173 → 3000 → 3001 → 4321 → 8080 → 8000`。同时开发多个项目时建议指定目标。`--target` 接受不含路径的 HTTP(S) 源地址，具体路由如 `/pricing` 在代理地址后追加。开发服务还没启动时，引导页会自动重试。
 
+四个 GitHub 发行版分别提供中文主版与三端安装包。
+
+[中文主版](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0) · [Codex](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-codex) · [DSH](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-dsh) · [Antigravity](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-antigravity)
+
 ## 接入编辑器
 
 在启动代理的同一项目目录中执行命令，也可用 `--root /绝对路径/应用目录` 明确指定。**启用 Agent 前先核对项目根目录。** 源码查找、数据保存和回滚都以它为准。初始化会记录 Node、CLI 入口和项目的绝对路径。请保留稳定的 CLI 安装位置，后续更新依赖可能移除临时安装的包。

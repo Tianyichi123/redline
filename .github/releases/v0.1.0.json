@@ -1,0 +1,6 @@
+[
+  {"tag":"v0.1.0","title":"Redline v0.1.0 · 中文主版","edition":"zh-cn","assets":["redline-0.1.0-zh-CN.zip","redline-cli-0.1.0.tgz","redline-demo.gif","SHA256SUMS.txt"]},
+  {"tag":"v0.1.0-codex","title":"Redline v0.1.0 · Codex 插件","edition":"codex","assets":["redline-codex-0.1.0.zip","SHA256SUMS.txt"]},
+  {"tag":"v0.1.0-dsh","title":"Redline v0.1.0 · DSH 插件","edition":"dsh","assets":["redline-dsh-0.1.0.tgz","SHA256SUMS.txt"]},
+  {"tag":"v0.1.0-antigravity","title":"Redline v0.1.0 · Antigravity 插件","edition":"antigravity","assets":["redline-antigravity-0.1.0.zip","SHA256SUMS.txt"]}
+]

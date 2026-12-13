@@ -1,0 +1,12 @@
+{
+  "name": "redline-codex",
+  "version": "0.1.0",
+  "description": "读取红笔批注、核对源码并用快照验证网页改动。",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Redline 红笔圈改",
+    "shortDescription": "把网页上的红圈变成可核对的代码修改",
+    "category": "Developer Tools"
+  }
+}
