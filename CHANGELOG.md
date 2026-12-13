@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.2.1](https://github.com/Tianyichi123/redline/releases/tag/v0.2.1) · 2026-12-13
+
+- Install from the [Redline catalog for DSH Discover](https://raw.githubusercontent.com/Tianyichi123/redline/refs/heads/codex/dsh-market/index.json) or use the self-contained DSH tarball. Each DSH call follows the active local project. Launch the red pen, inbox and timeline directly from the sidebar.
+- Find a target on the current page, move through notes with the keyboard and copy a filtered batch for an agent. No inline styles are added to application elements.
+
 ## [v0.2.0](https://github.com/Tianyichi123/redline/releases/tag/v0.2.0) · 2026-12-13
 
 - Pick a project once. Launch a local preview from Codex, DSH or Antigravity with the new plugin tool `open_redline`. The original five-tool API remains available.

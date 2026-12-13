@@ -13,7 +13,7 @@ import { initialize } from './init.js'
 import { display, onShutdown } from './terminal.js'
 
 const help = `
-  ╱ Redline  0.2.0     Visual time machine & red pen
+  ╱ Redline  0.2.1     Visual time machine & red pen
 
   redline setup               选择项目，自动接入可用宿主
   redline demo [--no-open]    打开独立演示，Shift+D 切换修复
@@ -48,7 +48,7 @@ async function main() {
     },
   })
   if (values.help) return process.stdout.write(help + '\n')
-  if (values.version) return process.stdout.write('0.2.0\n')
+  if (values.version) return process.stdout.write('0.2.1\n')
   const command = positionals[0] ?? 'start'
   if (positionals.length > 1 || !['init', 'start', 'doctor', 'wizard', 'demo', 'setup'].includes(command)) throw new Error('Expected start, setup, demo, init, doctor or wizard')
   const overlay = new URL('./overlay.js', import.meta.url)

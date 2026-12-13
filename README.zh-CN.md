@@ -2,8 +2,8 @@
   <h1><img src="docs/mark.svg" width="360" alt="Redline"></h1>
   <p><strong>视觉时光机 · 红笔圈改代码</strong></p>
   <p>界面哪里不对，直接圈出来。让 AI 顺着红笔找到该改的那行代码，改坏了，就从视觉时光机回到上一帧。</p>
-  <p><img src="docs/badges.svg" width="426" alt="v0.2.0 · Node 22.14+ · MCP · 本地优先"></p>
-  <p><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速上手">快速上手</a> · <a href="#接入编辑器">接入编辑器</a> · <a href="PROGRESS.md">API 参考</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.2.0">下载 v0.2.0</a> · <a href="docs/install.zh-CN.md">中文安装教程</a></p>
+  <p><img src="docs/badges.svg" width="426" alt="v0.2.1 · Node 22.14+ · MCP · 本地优先"></p>
+  <p><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速上手">快速上手</a> · <a href="#接入编辑器">接入编辑器</a> · <a href="PROGRESS.md">API 参考</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.2.1">下载 v0.2.1</a> · <a href="docs/install.zh-CN.md">中文安装教程</a></p>
 </div>
 
 <!-- 首屏演示位。按下方说明重录后替换 docs/demo.gif 即可。 -->
@@ -29,7 +29,9 @@
 
 ## 快速上手
 
-**日常使用只需说「打开 Redline」。** 第一次使用请安装 [Node.js 22.14+](https://nodejs.org/) 并解压 [三端整合包](https://github.com/Tianyichi123/redline/releases/download/v0.2.0/Redline-0.2.0.zip)。
+**DSH 用户**可直接在插件页启用「自定义插件索引」，在「发现」里添加 [Redline 插件源](https://raw.githubusercontent.com/Tianyichi123/redline/refs/heads/codex/dsh-market/index.json)，安装后选中项目说「打开 Redline」。这个版本内置运行时。[查看安装步骤](scripts/release/dsh/README.md)
+
+**日常使用只需说「打开 Redline」。** 第一次使用请安装 [Node.js 22.14+](https://nodejs.org/) 并解压 [三端整合包](https://github.com/Tianyichi123/redline/releases/download/v0.2.1/Redline-0.2.1.zip)。
 
 1. 双击 Mac 的「安装 Redline.command」或 Windows 的「Install Redline.cmd」。选择前端项目，核对识别出的宿主，输入 **y** 确认。
 2. 重新打开编辑器和该项目，照常启动前端开发服务。在对话中说「打开 Redline」。插件会启动或复用预览并返回链接。
@@ -50,10 +52,10 @@ pnpm dev:demo
 
 Vite 和代理会一起启动并打开预览。**Alt+R** 开红笔，**Shift+D** 在两种按钮样式间切换，**Alt+T** 对比前后帧。Mac 键盘上的 Alt 对应 Option。示例还保留了窄屏下副标题溢出和导航按钮基线错位，方便继续圈改。按 `Ctrl+C` 结束演示时会移除临时工程和时间轴。希望保留记录时，在源码目录用 `pnpm dev:playground` 启动。
 
-**接入自己的项目。** 照常启动前端开发服务，在应用根目录另开终端，安装 [GitHub Release](https://github.com/Tianyichi123/redline/releases/tag/v0.2.0) 中的 CLI。
+**接入自己的项目。** 照常启动前端开发服务，在应用根目录另开终端，安装 [GitHub Release](https://github.com/Tianyichi123/redline/releases/tag/v0.2.1) 中的 CLI。
 
 ```sh
-npm install --no-save --package-lock=false https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-cli-0.2.0.tgz
+npm install --no-save --package-lock=false https://github.com/Tianyichi123/redline/releases/download/v0.2.1/redline-cli-0.2.1.tgz
 npx redline
 ```
 

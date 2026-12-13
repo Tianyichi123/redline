@@ -26,7 +26,7 @@ export type PreviewLauncher = {
 }
 
 export function createMcpServer(studio: Studio, actions: Mutations = studio, reviewView?: () => Promise<string>, preview?: PreviewLauncher) {
-  const server = new McpServer({ name: 'redline', version: '0.2.0' })
+  const server = new McpServer({ name: 'redline', version: '0.2.1' })
   if (preview) server.registerTool('open_redline', {
     description: 'Open Redline for this workspace. Reuse its local preview or start one. Call when asked to open Redline. Never launches project scripts. Pass target only for a known local dev server.',
     inputSchema: OpenPreviewInputSchema, outputSchema: OpenPreviewOutputSchema,

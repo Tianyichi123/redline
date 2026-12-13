@@ -17,7 +17,7 @@ export { layoutDiff } from './timemachine/layout-diff.js'
 export { createMcpServer } from './mcp/server.js'
 export { startStdio } from './mcp/start.js'
 export { Studio }
-export { inspectWorkspaceProxy } from './mcp/session.js'
+export { inspectWorkspaceProxy, stdioActions } from './mcp/session.js'
 
 export async function captureVisualSnapshot(workspace: string, label: string) {
   const root = await realpath(workspace)

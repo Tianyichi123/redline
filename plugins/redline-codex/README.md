@@ -1,4 +1,4 @@
-# Redline · Codex 插件 v0.2.0
+# Redline · Codex 插件 v0.2.1
 
 使用 Node.js 22.14+。解压后在含 `.agents/` 和 `plugins/` 的目录运行一次。
 

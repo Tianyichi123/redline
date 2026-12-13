@@ -1,7 +1,7 @@
 import {
   AnnotationListSchema, AnnotationRecordSchema, PriorityUpdateSchema, type AnnotationRecord,
 } from '@redline/protocol'
-import { choose, exportNotes, handoff, note, priorities, source, title } from './review-model.js'
+import { batchHandoff, choose, exportNotes, handoff, note, priorities, source, title } from './review-model.js'
 import { icon } from './ui.js'
 import css from './inbox.css'
 
@@ -36,7 +36,11 @@ const markup = `
         <button data-status="pending">待处理<span></span></button>
         <button data-status="resolved">已完成<span></span></button>
       </div>
-      <div class="inbox-list" role="group" aria-label="批注列表"></div>
+      <div class="inbox-list" role="group" aria-label="批注列表" aria-keyshortcuts="ArrowUp ArrowDown"></div>
+      <div class="inbox-batch">
+        <span>↑ ↓ 切换批注</span>
+        <button id="inbox-copy-all" title="复制所有筛选结果给 AI" disabled>${icon('copy')}<b></b></button>
+      </div>
     </div>
     <div class="inbox-empty">
       ${icon('inbox')}<strong></strong><span></span>
@@ -57,6 +61,10 @@ const markup = `
         <textarea id="inbox-manual" aria-label="手动复制给 AI" readonly hidden rows="5"></textarea>
       </div>
       <div class="inbox-actions">
+        <button id="inbox-locate" title="在当前页面找到并高亮批注目标">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
+          定位到页面
+        </button>
         <button id="inbox-compare">${icon('compare')}<span></span></button>
         <button id="inbox-copy">${icon('copy')}复制给 AI</button>
       </div>
@@ -117,8 +125,10 @@ export class Inbox {
     this.get('#inbox-back').onclick = () => this.back()
     this.get('#inbox-close').onclick = () => this.close()
     this.get('#inbox-retry').onclick = () => { void this.refresh() }
+    this.get('#inbox-locate').onclick = () => { if (this.selected) this.locate(this.selected) }
     this.get('#inbox-compare').onclick = () => this.actions.compare(this.selected?.resolution?.snapshotId)
-    this.get('#inbox-copy').onclick = () => { if (this.selected) void this.copy(this.selected) }
+    this.get('#inbox-copy').onclick = () => { if (this.selected) void this.copy(handoff(this.selected), '这条批注') }
+    this.get('#inbox-copy-all').onclick = () => { void this.copy(batchHandoff(this.results), this.results.length + ' 条批注') }
     this.get('#inbox-md').onclick = () => download(this.results, 'md')
     this.get('#inbox-json').onclick = () => download(this.results, 'json')
     this.priority.onchange = () => { if (this.selected) void this.save(this.selected) }
@@ -157,14 +167,27 @@ export class Inbox {
 
   key(e: KeyboardEvent) {
     if (e.isComposing) return
+    const focus = this.root.activeElement
     if (e.key === 'Escape') {
       if (this.get('#inbox-back').offsetWidth) this.back()
       else this.close()
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!this.selected || e.ctrlKey || e.shiftKey || e.metaKey || focus instanceof HTMLSelectElement || focus === this.manual) return
+      const index = this.results.indexOf(this.selected) + (e.key === 'ArrowDown' ? 1 : -1)
+      const row = this.list.querySelectorAll<HTMLButtonElement>('.inbox-item')[index]
+      if (row) {
+        this.select(row, this.results[index]!)
+        if (this.list.contains(focus)) row.focus({ preventScroll: true })
+        row.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }
+    } else if (e.key === 'Enter' && focus === this.search && this.selected) {
+      const row = this.list.querySelector<HTMLButtonElement>('[aria-pressed=true]')!
+      row.focus()
+      row.click()
     } else if (e.key === 'Tab') {
       const focusable = [...this.el.querySelectorAll<HTMLElement>('button:enabled, input, select:enabled, textarea')]
         .filter(el => el.offsetWidth)
-      const current = this.root.activeElement
-      if (current && this.el.contains(current) && current !== (e.shiftKey ? focusable[0] : focusable.at(-1))) return
+      if (focus && this.el.contains(focus) && focus !== (e.shiftKey ? focusable[0] : focusable.at(-1))) return
       const next = e.shiftKey ? focusable.at(-1) : focusable[0]
       next?.focus()
     } else return
@@ -222,17 +245,65 @@ export class Inbox {
     }
   }
 
-  private async copy(item: AnnotationRecord) {
-    const text = handoff(item)
+  private locate(item: AnnotationRecord) {
+    if (item.pageUrl !== location.href) return this.actions.message('请先打开批注记录的原页面，地址需完全一致。', true)
+    if (!item.targets.length) return this.actions.message('这条自由标记没有关联页面元素。', true)
+    for (const { selector } of item.targets) {
+      let matches: NodeListOf<Element>
+      try { matches = document.querySelectorAll(selector) } catch { continue }
+      const target = matches[0]
+      // A previously unique selector can become ambiguous after an edit.
+      if (matches.length !== 1 || !target || target === this.root.host) continue
+      if (target === document.body || target === document.documentElement) continue
+      if (target.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) === false) continue
+      const style = getComputedStyle(target)
+      const bounds = target.getBoundingClientRect()
+      if (!bounds.width || !bounds.height || style.visibility !== 'visible' || style.opacity === '0') continue
+      target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+      const rect = target.getBoundingClientRect()
+      if (rect.bottom <= 0 || rect.right <= 0 || rect.top >= innerHeight || rect.left >= innerWidth) continue
+      this.close()
+      this.highlight(target, item.pageUrl)
+      this.actions.message('已定位到批注目标')
+      return
+    }
+    this.actions.message('找不到唯一可见的批注目标。请检查页面内容与选择器。', true)
+  }
+
+  private highlight(target: Element, url: string) {
+    const marker = document.createElement('div')
+    marker.id = 'inbox-highlight'
+    marker.setAttribute('aria-hidden', 'true')
+    this.root.append(marker)
+    const until = performance.now() + 2600
+    // Follow scrolling containers and layout shifts without touching the target.
+    const paint = () => {
+      if (this.opened || !marker.isConnected || !target.isConnected || location.href !== url || performance.now() >= until) {
+        marker.remove()
+        return
+      }
+      const rect = target.getBoundingClientRect()
+      marker.style.transform = 'translate(' + rect.left + 'px,' + rect.top + 'px)'
+      marker.style.width = rect.width + 'px'
+      marker.style.height = rect.height + 'px'
+      requestAnimationFrame(paint)
+    }
+    paint()
+  }
+
+  private async copy(text: string, description: string) {
+    const selected = this.selected
     try {
       await navigator.clipboard.writeText(text)
-      this.actions.message('已复制这条批注，可粘贴给 AI')
+      this.actions.message('已复制' + description + '，可粘贴给 AI')
     } catch {
-      if (!this.opened || this.selected?.id !== item.id) return
+      if (!this.opened || this.selected !== selected) return
+      this.el.classList.add('reading')
       this.manual.hidden = false
       this.manual.value = text
       this.manual.focus()
       this.manual.select()
+      this.manual.scrollIntoView({ block: 'nearest' })
       this.actions.message('浏览器未允许写入剪贴板，请手动复制选中的文字。', true)
     }
   }
@@ -255,7 +326,8 @@ export class Inbox {
       b.querySelector('span')!.textContent = String(status ? filtered.filter(a => a.status === status).length : filtered.length)
     })
     this.get('.inbox-export span').textContent = this.results.length + ' 条'
-    this.get<HTMLButtonElement>('#inbox-md').disabled = this.get<HTMLButtonElement>('#inbox-json').disabled = !this.results.length
+    this.get('#inbox-copy-all b').textContent = '复制 ' + this.results.length + ' 条给 AI'
+    for (const id of ['#inbox-copy-all', '#inbox-md', '#inbox-json']) this.get<HTMLButtonElement>(id).disabled = !this.results.length
     const current = this.selected
     this.selected = this.results.find(a => a.id === current?.id) ?? this.results[0]
     const focused = this.list.contains(this.root.activeElement)
@@ -281,10 +353,7 @@ export class Inbox {
       state.textContent = item.status === 'pending' ? '待处理' : '已完成'
       row.setAttribute('aria-pressed', String(this.selected === item))
       row.onclick = () => {
-        this.list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false')
-        row.setAttribute('aria-pressed', 'true')
-        this.selected = item
-        this.detail(item)
+        this.select(row, item)
         this.el.classList.add('reading')
         const back = this.get('#inbox-back')
         if (back.offsetWidth) back.focus({ preventScroll: true })
@@ -303,6 +372,13 @@ export class Inbox {
       if (this.records.length) this.empty('没有匹配的批注', '试试其他关键词或筛选条件。')
       else this.empty('还没有批注', '按 Alt + R 在页面上标记，发送后会出现在这里。')
     }
+  }
+
+  private select(row: HTMLButtonElement, item: AnnotationRecord) {
+    this.list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false')
+    row.setAttribute('aria-pressed', 'true')
+    this.selected = item
+    this.detail(item)
   }
 
   private detail(item: AnnotationRecord, reset = true) {

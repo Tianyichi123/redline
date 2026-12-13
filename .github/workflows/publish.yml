@@ -5,14 +5,14 @@ on:
   push:
     branches: [main]
     paths:
-      - .github/releases/v0.2.0.json
+      - .github/releases/v0.2.1.json
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish-redline-v0.2.0
+  group: publish-redline-v0.2.1
   cancel-in-progress: false
 
 jobs:
@@ -46,3 +46,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release/publish.mjs "$RUNNER_TEMP/redline"
+      - name: Publish the Redline index for DSH Discover
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          node scripts/release/dsh/catalog.mjs "$RUNNER_TEMP/redline/unified/redline-dsh-0.2.1.tgz"

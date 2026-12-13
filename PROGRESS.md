@@ -1,4 +1,13 @@
-# Redline · v0.2.0 · 三端整合版
+# Redline · v0.2.1 · DSH 原生插件
+
+[安装说明](scripts/release/dsh/README.md) · [Redline 维护的 DSH 索引](https://raw.githubusercontent.com/Tianyichi123/redline/refs/heads/codex/dsh-market/index.json) · [下载页](https://github.com/Tianyichi123/redline/releases/tag/v0.2.1)
+
+- `scripts/release/dsh/catalog.mjs` 把已构建的独立包发布到专用分支 `codex/dsh-market`，索引符合 DSH format 1，使用完整 Git SHA 固定每个版本。可在 DSH 的「发现」页手动添加。该自定义源由 Redline 维护。
+- `adapters/dsh/native.js` 和 `packages/cli/src/bridge.ts` 直接注册六个工具，读取当前本地会话的项目目录，按目录隔离预览、拍帧与恢复。原生版不需要全局命令或额外 MCP 进程。三端整合包继续提供按固定目录安装的方式，两者任选一种。
+- 侧栏新增连接检查、复制打开指令和红笔、批注、时光机入口。父子页面握手只允许本机指定窗口、来源与本次 nonce，消息不含项目内容。批注中心支持按方向键切换、复制全部筛选结果以及定位当前页面的唯一可见元素。
+- 类型检查与全量构建通过，25 个文件共 167 项测试通过，8 项冒烟测试通过。Overlay gzip 47,755 字节。已验证离线 tarball 安装、两项目隔离、六个工具与 DSH Web 侧栏，工具执行使用测试会话。Codex 真实 app-server 预览和 Antigravity 严格校验通过。未用真实模型发起聊天。
+
+## v0.2.0 · 三端整合版
 
 [中文安装与排错](docs/install.zh-CN.md) · [发行包](https://github.com/Tianyichi123/redline/releases/tag/v0.2.0) · [更新记录](CHANGELOG.md)
 

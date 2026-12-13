@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "--yes",
-        "--package=https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-cli-0.2.0.tgz",
+        "--package=https://github.com/Tianyichi123/redline/releases/download/v0.2.1/redline-cli-0.2.1.tgz",
         "redline",
         "--plugin"
       ]

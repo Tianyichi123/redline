@@ -13,9 +13,9 @@ function belongsTo(root, file) {
 // Observe the final result after DSH's policy waterfall. Never alter a tool
 // decision, wait on a screenshot in the agent's turn, or recurse on MCP calls.
 export function apply(ctx, config = {}) {
-  const root = resolve(config.root ?? process.cwd())
+  const fixed = resolve(config.root ?? process.cwd())
   const bridge = config.bridge ? pathToFileURL(config.bridge) : new URL('../../packages/cli/dist/bridge.js', import.meta.url)
-  let timer
+  const timers = new Map()
   let disposed = false
   ctx.on('tools/result', (exec, result) => {
     if (disposed || result.isError !== false || exec.host || !mutations.has(exec.name)) return
@@ -24,18 +24,25 @@ export function apply(ctx, config = {}) {
     // Let the source watcher capture its edits without tagging the patch as complete.
     const operations = result.value?.operations
     if (exec.name === 'apply_patch' && Array.isArray(operations) && operations.some(op => op.status !== 'completed')) return
+    const root = config.activeRoot ? config.activeRoot(exec) : fixed
+    if (!root) return
     const paths = result.value?.affectedPaths ?? [result.value?.path ?? result.meta?.path ?? exec.arguments?.file_path]
     if (!Array.isArray(paths) || !paths.some(file => typeof file === 'string' && belongsTo(root, file))) return
     const label = 'DSH · ' + exec.name
-    clearTimeout(timer)
-    timer = setTimeout(async () => {
+    clearTimeout(timers.get(root))
+    timers.set(root, setTimeout(async () => {
+      timers.delete(root)
       try {
         const api = await import(bridge.href)
         if (!disposed) await api.captureVisualSnapshot(root, label)
       } catch (error) {
         if (!disposed) ctx.logger.warn('Redline capture failed · ' + String(error))
       }
-    }, 400)
+    }, 400))
   })
-  ctx.effect(() => () => { disposed = true; clearTimeout(timer) })
+  ctx.effect(() => () => {
+    disposed = true
+    for (const timer of timers.values()) clearTimeout(timer)
+    timers.clear()
+  })
 }

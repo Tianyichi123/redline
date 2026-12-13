@@ -2,8 +2,8 @@
   <h1><img src="docs/mark.svg" width="360" alt="Redline"></h1>
   <p><strong>Visual Time-Machine &amp; Red-Pen to Code</strong></p>
   <p>Stop describing UI bugs in prose. Draw a red circle on your app, let your AI agent fix the exact line of code — with a visual time-machine to rewind any broken turn.</p>
-  <p><img src="docs/badges.svg" width="426" alt="v0.2.0 · Node 22.14+ · MCP · Local first"></p>
-  <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">Quick start</a> · <a href="#connect-your-editor">Connect your editor</a> · <a href="PROGRESS.md">API reference</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.2.0">Download v0.2.0</a> · <a href="docs/install.zh-CN.md">Installation guide (中文)</a></p>
+  <p><img src="docs/badges.svg" width="426" alt="v0.2.1 · Node 22.14+ · MCP · Local first"></p>
+  <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">Quick start</a> · <a href="#connect-your-editor">Connect your editor</a> · <a href="PROGRESS.md">API reference</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.2.1">Download v0.2.1</a> · <a href="docs/install.zh-CN.md">Installation guide (中文)</a></p>
 </div>
 
 <!-- Release demo slot. Replace docs/demo.gif in place using the recording guide below. -->
@@ -29,7 +29,9 @@ Trim waiting time between steps. Export a looping 960 × 660 GIF at 12.5 fps, 10
 
 ## Quick start
 
-**Ask your agent to “Open Redline”.** First install [Node.js 22.14+](https://nodejs.org/) and extract the [combined installer](https://github.com/Tianyichi123/redline/releases/download/v0.2.0/Redline-0.2.0.zip).
+**DSH users** can use **Plugins → Discover → Add index source** after enabling Custom plugin indexes. Paste [the Redline index URL](https://raw.githubusercontent.com/Tianyichi123/redline/refs/heads/codex/dsh-market/index.json), install Redline and ask “Open Redline” in your project. This project-maintained source includes the full runtime. [DSH guide](scripts/release/dsh/README.md)
+
+**Ask your agent to “Open Redline”.** First install [Node.js 22.14+](https://nodejs.org/) and extract the [combined installer](https://github.com/Tianyichi123/redline/releases/download/v0.2.1/Redline-0.2.1.zip).
 
 1. Run **安装 Redline.command** on macOS or **Install Redline.cmd** on Windows. Pick the app folder, check the detected hosts and confirm with **y**. The installer uses Chinese prompts.
 2. Reload the editor, open the project and run your usual dev server. Say “Open Redline” to launch or reuse the preview and get a link.
@@ -50,10 +52,10 @@ pnpm dev:demo
 
 The demo starts Vite and the proxy, then opens the preview. Use **Alt+R** for the pen, **Shift+D** for a reversible edit, and **Alt+T** to compare. On macOS, use Option for Alt. The demo also has an overflowing subtitle and an off-baseline navigation button. `Ctrl+C` stops both processes and removes the temporary project and timeline. Use `pnpm dev:playground` for a persistent session in the checkout.
 
-**Use your own app.** Start your usual development server. In a second terminal at the app root, install the CLI from the [GitHub release](https://github.com/Tianyichi123/redline/releases/tag/v0.2.0).
+**Use your own app.** Start your usual development server. In a second terminal at the app root, install the CLI from the [GitHub release](https://github.com/Tianyichi123/redline/releases/tag/v0.2.1).
 
 ```sh
-npm install --no-save --package-lock=false https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-cli-0.2.0.tgz
+npm install --no-save --package-lock=false https://github.com/Tianyichi123/redline/releases/download/v0.2.1/redline-cli-0.2.1.tgz
 npx redline
 ```
 

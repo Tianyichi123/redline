@@ -75,6 +75,12 @@ export function handoff(item: AnnotationRecord) {
   ].filter(Boolean).join('\n')
 }
 
+export function batchHandoff(items: AnnotationRecord[]) {
+  const pending = items.filter(item => item.status === 'pending').length
+  const summary = 'Redline · ' + items.length + ' 条批注，待处理 ' + pending + ' 条。已完成的批注仅供参考。'
+  return [summary, ...items.map(handoff)].join('\n\n---\n\n')
+}
+
 export function exportNotes(items: AnnotationRecord[], format: 'md' | 'json') {
   if (format === 'json') return JSON.stringify(items.map(summary), null, 2)
   return '# Redline · ' + items.length + ' 条批注\n\n' + items.map(item =>

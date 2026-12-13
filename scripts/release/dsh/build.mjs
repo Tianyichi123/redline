@@ -18,12 +18,17 @@ try {
   })
   await writeFile(join(runtime, 'package.json'), '{"type":"module","private":true}\n')
   const patch = join(bundle, 'cordis.patch.yml')
-  await writeFile(patch, (await readFile(patch, 'utf8'))
-    .replace('command: redline', 'command: npx')
-    .replace('args: ["--mcp-only"]', 'args: ["--yes", "--package=https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-cli-0.2.0.tgz", "redline", "--plugin"]'))
+  // The market edition uses DSH's session directory service, never the
+  // desktop process cwd. The combined installer still embeds the fixed-root MCP template.
+  await writeFile(patch, "- insert:\n    - id: redline-studio\n      name: '@redline/dsh'\n      config: {}\n")
   const pkgFile = join(bundle, 'package.json')
   const pkg = JSON.parse(await readFile(pkgFile, 'utf8'))
-  pkg.files.push('runtime')
+  delete pkg.private
+  pkg.exports['.'] = './native.js'
+  pkg.files.push('native.js', 'runtime')
+  pkg.author = 'Tianyichi123'
+  pkg.homepage = 'https://github.com/Tianyichi123/redline'
+  pkg.keywords = ['dsh-plugin', 'redline', 'web', 'visual-review']
   await writeFile(pkgFile, JSON.stringify(pkg, null, 2) + '\n')
   const entry = join(bundle, 'index.js')
   const before = await readFile(entry, 'utf8')

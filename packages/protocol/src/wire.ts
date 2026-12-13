@@ -3,6 +3,10 @@ import * as z from 'zod/mini'
 
 const limited = (max: number, min = 0) => z.string().check(z.minLength(min), z.maxLength(max))
 const id = limited(128, 1).check(z.regex(/^[A-Za-z0-9_-]+$/))
+export const SidebarRequestSchema = z.strictObject({
+  type: z.literal('redline:dsh'), nonce: z.uuidv4(), action: z.enum(['ping', 'pen', 'inbox', 'timeline']),
+})
+export const SidebarReplySchema = z.strictObject({ type: z.literal('redline:ready'), nonce: z.uuidv4() })
 const timestamp = z.iso.datetime({ offset: true })
 const page = z.url({ protocol: /^https?$/ }).check(z.maxLength(8192))
 const dimension = z.int().check(z.positive(), z.maximum(32768))

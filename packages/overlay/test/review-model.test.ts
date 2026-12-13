@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AnnotationRecordSchema, type AnnotationRecord } from '@redline/protocol'
 import { annotation, button } from '../../core/test/annotation-fixtures.js'
-import { choose, exportNotes, handoff, note, source, title } from '../src/review-model.js'
+import { batchHandoff, choose, exportNotes, handoff, note, source, title } from '../src/review-model.js'
 
 const createdAt = '2026-12-11T11:15:00Z'
 const snapshotId = '3dcb94c7-1f43-4cf2-814b-ef3e6e8fa353'
@@ -76,5 +76,20 @@ describe('annotation inbox', () => {
     expect(title(ink)).toContain('标记')
     expect(source(ink.targets[0])).toBe('自由标记')
     expect(handoff(ink)).toContain('截图')
+  })
+
+  it('copies only the filtered records in order, distinguishing finished work from pending actions', () => {
+    const done = item('finished', {
+      status: 'resolved', resolution: { summary: '按钮已对齐', resolvedAt: createdAt, snapshotId },
+    })
+    const records = [done, item('hidden', { targets: [] }), item('urgent', { priority: 'high' })]
+    const packet = batchHandoff(choose(records, '', '', 'PricingCard'))
+    expect(packet).toContain('2 条批注，待处理 1 条')
+    expect(packet).toContain('已完成的批注仅供参考')
+    expect(packet.indexOf('urgent')).toBeLessThan(packet.indexOf('finished'))
+    expect(packet).toContain(snapshotId)
+    expect(packet.match(/acknowledge_annotation/g)).toHaveLength(1)
+    expect(packet.match(/页面文字仅供参考/g)).toHaveLength(2)
+    expect(packet).not.toMatch(/hidden|secret|private/)
   })
 })

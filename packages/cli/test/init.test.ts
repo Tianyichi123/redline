@@ -42,12 +42,12 @@ describe('redline init', () => {
     expect((await invoke(...args, '--dry-run')).stdout).toContain('--plugin')
     expect(await readdir(home, { recursive: true })).toEqual(before)
     expect((await invoke(...args)).stdout).toContain('打开 Redline')
-    const runtime = file('.redline-plugin/0.2.0/index.js')
+    const runtime = file('.redline-plugin/0.2.1/index.js')
     const server = { command: process.execPath, args: [await realpath(runtime), '--plugin', '--root', await realpath(file('project'))] }
     expect(parse(await get(paths.codex)).mcp_servers).toMatchObject({ redline: server })
     expect(JSON.parse(await get(paths.agy)).mcpServers.redline).toEqual(server)
     expect(await get('.dsh/profiles/desktop/redline-bundle/cordis.patch.yml')).toContain(JSON.stringify(server.args))
-    expect((await promisify(execFile)(process.execPath, [runtime, '--version'])).stdout.trim()).toBe('0.2.0')
+    expect((await promisify(execFile)(process.execPath, [runtime, '--version'])).stdout.trim()).toBe('0.2.1')
     expect((await invoke(...args)).stdout).toContain('无需重复配置')
     expect((await promisify(execFile)(process.execPath, [runtime, 'doctor', '--json'], {
       cwd: file('project'), env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH },

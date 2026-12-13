@@ -1,0 +1,15 @@
+[
+  {
+    "tag": "v0.2.1",
+    "title": "Redline v0.2.1 · DSH 原生插件与批注定位",
+    "edition": "unified",
+    "assets": [
+      "Redline-0.2.1.zip",
+      "redline-cli-0.2.1.tgz",
+      "redline-codex-0.2.1.zip",
+      "redline-dsh-0.2.1.tgz",
+      "redline-antigravity-0.2.1.zip",
+      "SHA256SUMS.txt"
+    ]
+  }
+]

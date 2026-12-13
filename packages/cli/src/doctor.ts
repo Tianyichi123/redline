@@ -36,7 +36,7 @@ async function checkHost(options: Options, name: Host, home: string, env: NodeJS
     const plan = await planInit(settings, home, env).catch(error => {
       if (options.plugin) throw error
       return planInit({ ...settings, plugin: true }, home, env).catch(async problem => {
-        const cli = await realpath(join(home, '.redline-plugin', '0.2.0', 'index.js')).catch(() => undefined)
+        const cli = await realpath(join(home, '.redline-plugin', '0.2.1', 'index.js')).catch(() => undefined)
         if (!cli || cli === settings.cli) throw problem
         return planInit({ ...settings, cli, plugin: true }, home, env)
       })

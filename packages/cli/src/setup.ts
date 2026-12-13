@@ -66,7 +66,7 @@ export async function setup(location: Location, input: string | undefined, host:
   if (!(await stat(root)).isDirectory()) throw new Error('请选择项目目录')
   const source = dirname(location.cli)
   await checkProject(root, pathToFileURL(source))
-  const destination = join(await realpath(homedir()), '.redline-plugin', '0.2.0')
+  const destination = join(await realpath(homedir()), '.redline-plugin', '0.2.1')
   if (destination.startsWith(root + sep) || root === destination || root.startsWith(destination + sep)) {
     throw new Error('请选择独立的项目目录')
   }

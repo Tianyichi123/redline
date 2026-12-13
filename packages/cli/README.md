@@ -7,7 +7,7 @@ For a one-time plugin install, run `redline setup --root /path/to/app` and resta
 With Node.js 22.14+ and the release tarball, open a terminal in the app you want to review. Start the app's development server, then run the following in a second terminal.
 
 ```sh
-npm install --no-save --package-lock=false /path/to/redline-cli-0.2.0.tgz
+npm install --no-save --package-lock=false /path/to/redline-cli-0.2.1.tgz
 npx redline --target http://localhost:5173
 ```
 

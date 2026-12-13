@@ -10,6 +10,7 @@ import { collectTargets, elementAt, fingerprint } from './locator.js'
 import { connect } from './socket.js'
 import { DraftScroll } from './scroll.js'
 import { Dock, mount, positionEditor } from './ui.js'
+import { attachSidebar } from './sidebar.js'
 import { Inbox } from './inbox.js'
 import { PendingInk } from './pending.js'
 import { sendVisual, snapshots } from './timemachine/api.js'
@@ -113,6 +114,15 @@ class RedlineStudio extends HTMLElement {
     if (this.life) return
     this.life = new AbortController()
     const { signal } = this.life
+    attachSidebar(signal, command => {
+      if (this.busy || this.drawing || this.editing) return
+      if (command === 'pen') {
+        if (!this.active) this.toggle()
+        if (this.active) { this.mode = 'pen'; this.sync() }
+      }
+      if (command === 'timeline' && !this.panel.opened) this.timeMachine()
+      if (command === 'inbox' && !this.inbox.opened) this.showInbox()
+    })
     const { led } = this.ui
     connect(signal, (ready) => {
       led.classList.toggle('ready', ready)
