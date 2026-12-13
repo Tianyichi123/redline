@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Redline",
+    "zh": "Redline 插件源"
+  },
+  "plugins": [
+    {
+      "name": "@redline/dsh",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCA4MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJSZWRsaW5lIj4KICA8cmVjdCB3aWR0aD0iODAiIGhlaWdodD0iODAiIHJ4PSIxOCIgZmlsbD0iIzEwMTExNiIvPgogIDxwYXRoIGQ9Ik0xNyA1OSAyMyA0MiA1MCAxNVE1MyAxMiA1NiAxNUw2NCAyM1E2NyAyNiA2NCAyOUwzNyA1NiAyMCA2MloiIGZpbGw9IiNmZjQ1M2EiLz4KICA8cGF0aCBkPSJtMjQgNDQgMTEgMTEtMTQgNHoiIGZpbGw9IiNmZmU4ZTciLz4KICA8cGF0aCBkPSJNNDIgNjBINjNNNDYgMjFsMTIgMTIiIHN0cm9rZT0iI2Y4ZjhmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==",
+      "title": {
+        "en": "Redline",
+        "zh": "Redline 红笔圈改"
+      },
+      "description": {
+        "en": "Mark up local pages and compare UI changes inside the DSH sidebar.",
+        "zh": "侧栏圈改网页、定位源码、批量处理批注，按会话隔离视觉快照和回滚。"
+      },
+      "author": "Tianyichi123",
+      "homepage": "https://github.com/Tianyichi123/redline",
+      "repository": {
+        "url": "https://github.com/Tianyichi123/redline",
+        "directory": "adapters/dsh"
+      },
+      "versions": [
+        {
+          "version": "0.2.1",
+          "publishTimestamp": 1797147865,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Tianyichi123/redline",
+            "commit": "f43fa83d948ea3545d6b0e1976881a87418be63c"
+          }
+        }
+      ]
+    }
+  ]
+}
