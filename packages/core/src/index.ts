@@ -14,6 +14,13 @@ import { VisualHub } from './timemachine/visual.js'
 export { TARGET_PORTS, detectTarget } from './proxy/target.js'
 export { ShadowGit } from './timemachine/shadow-git.js'
 export { layoutDiff } from './timemachine/layout-diff.js'
+export {
+  ShieldEngine, UnknownFreezeZone, appendShieldGuardrail, detectFreezeViolations,
+  normalizeLockedFiles, regionDistance, regionHash,
+} from './shield/index.js'
+export {
+  detectStyleSystem, enrichStyleScrub, enrichTailwindHints, styleScrubGuardrail, toTailwindHint,
+} from './scrubber/index.js'
 export { createMcpServer } from './mcp/server.js'
 export { startStdio } from './mcp/start.js'
 export { Studio }

@@ -1,18 +1,30 @@
 import { SidebarRequestSchema, SidebarReplySchema } from '@redline/protocol'
 
-type Command = 'pen' | 'inbox' | 'timeline'
+type Command = 'pen' | 'shield' | 'scrub' | 'inbox' | 'timeline'
 
-// The sidebar is a cross-origin, loopback-only parent. It gets an opaque
-// readiness reply, never page content, annotation data or workspace paths.
-export function sidebarChannel(referrer: string, open: (command: Command) => void) {
+// Electron supplies the custom origin in MessageEvent.origin, but may omit
+// the referrer. URL.origin for a custom scheme can serialize as "null".
+const desktopOrigin = 'dsh-app://app'
+
+function sidebarOrigin(referrer: string) {
+  if (!referrer) return desktopOrigin
   let parentUrl: URL
   try { parentUrl = new URL(referrer) }
   catch { return }
+  if (parentUrl.username || parentUrl.password) return
+  if (parentUrl.protocol === 'dsh-app:' && parentUrl.host === 'app') return desktopOrigin
   if (!['http:', 'https:'].includes(parentUrl.protocol)
     || !['localhost', '127.0.0.1', '[::1]'].includes(parentUrl.hostname)) return
+  return parentUrl.origin
+}
+
+// Only the direct parent receives a readiness reply. No page data is sent.
+export function sidebarChannel(referrer: string, open: (command: Command) => void) {
+  const expected = sidebarOrigin(referrer)
+  if (!expected) return
   let nonce: string | undefined
   return (origin: string, data: unknown) => {
-    if (origin !== parentUrl.origin) return
+    if (origin !== expected) return
     const message = SidebarRequestSchema.safeParse(data)
     if (!message.success) return
     if (message.data.action === 'ping') {

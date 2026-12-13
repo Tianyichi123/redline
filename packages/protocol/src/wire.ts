@@ -1,10 +1,11 @@
 // Zod Mini allows the injected IIFE and Node to run the same validators.
 import * as z from 'zod/mini'
+import { AnnotationKindSchema, StyleScrubPayloadSchema } from './scrubber.js'
 
 const limited = (max: number, min = 0) => z.string().check(z.minLength(min), z.maxLength(max))
 const id = limited(128, 1).check(z.regex(/^[A-Za-z0-9_-]+$/))
 export const SidebarRequestSchema = z.strictObject({
-  type: z.literal('redline:dsh'), nonce: z.uuidv4(), action: z.enum(['ping', 'pen', 'inbox', 'timeline']),
+  type: z.literal('redline:dsh'), nonce: z.uuidv4(), action: z.enum(['ping', 'pen', 'shield', 'scrub', 'inbox', 'timeline']),
 })
 export const SidebarReplySchema = z.strictObject({ type: z.literal('redline:ready'), nonce: z.uuidv4() })
 const timestamp = z.iso.datetime({ offset: true })
@@ -86,19 +87,22 @@ export const PriorityUpdateSchema = z.strictObject({ priority: PrioritySchema })
 const context = {
   // Keep the absent field absent when hashing retries from older clients.
   priority: z.optional(PrioritySchema),
+  kind: z.optional(AnnotationKindSchema),
+  style_scrub: z.optional(StyleScrubPayloadSchema),
   pageUrl: page, viewport: ViewportSchema, crop: CropSchema,
   capture: z.enum(['dom', 'fallback']),
   imageScale: z.optional(z.number().check(z.positive(), z.maximum(16))),
-  strokes: z.array(StrokeSchema).check(z.minLength(1), z.maxLength(256)),
+  strokes: z.array(StrokeSchema).check(z.maxLength(256)),
   targets: z.array(DomFingerprintSchema).check(z.maxLength(64)),
 }
 export const AnnotationRequestSchema = z.strictObject({
   ...context,
   requestId: z.optional(z.uuidv4()),
   png: limited(MAX_DATA_URL, 40).check(z.regex(/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/)),
-}).check(z.refine(({ viewport, crop, strokes, imageScale }) =>
+}).check(z.refine(({ viewport, crop, strokes, imageScale, kind, style_scrub }) =>
   crop.x + crop.width <= viewport.width && crop.y + crop.height <= viewport.height
   && (imageScale ?? viewport.dpr) <= viewport.dpr
+  && (kind === 'style_scrub' ? !!style_scrub : strokes.length >= 1)
   && strokes.every((s) => s.type !== 'arrow'
     || (Math.abs(s.to.x - s.from.x - s.arrow_vector.delta_x_px) < .01
      && Math.abs(s.to.y - s.from.y - s.arrow_vector.delta_y_px) < .01)),
@@ -118,9 +122,10 @@ export const AnnotationIndexSchema = z.array(AnnotationIndexEntrySchema)
 export const AnnotationRecordSchema = z.strictObject({
   ...context, ...entry,
   cropFile: limited(160).check(z.regex(/^[\w-]+_crop\.png$/)),
-  instruction_guardrail: limited(2048, 1),
+  instruction_guardrail: limited(4096, 1),
   resolution: z.optional(ResolutionSchema),
 }).check(z.refine((record) => (record.status === 'resolved') === !!record.resolution
+  && (record.kind === 'style_scrub' ? !!record.style_scrub : record.strokes.length >= 1)
   && record.cropFile === record.id + '_crop.png'))
 export type AnnotationRecord = z.infer<typeof AnnotationRecordSchema>
 export const AnnotationListSchema = z.strictObject({ annotations: z.array(AnnotationRecordSchema) })
@@ -130,13 +135,38 @@ export const ApiErrorSchema = z.strictObject({ error: limited(256, 1) })
 export const AnnotationPayloadSchema = z.strictObject({
   id, pageUrl: page, createdAt: timestamp, status: z.optional(status),
   priority: z.optional(PrioritySchema),
+  kind: z.optional(AnnotationKindSchema),
+  style_scrub: z.optional(StyleScrubPayloadSchema),
   selector: z.optional(selector), comment: z.optional(limited(1000)), snapshotId: z.optional(id),
 })
 export type AnnotationPayload = z.infer<typeof AnnotationPayloadSchema>
+export const FreezeZoneIdSchema = z.uuidv4()
+export const FreezeViolationReasonSchema = z.enum(['layout_shift', 'visual_changed', 'element_missing'])
+export type FreezeViolationReason = z.infer<typeof FreezeViolationReasonSchema>
+export const FreezeViolationDeltaSchema = z.strictObject({
+  dx: z.optional(z.number()),
+  dy: z.optional(z.number()),
+  dw: z.optional(z.number()),
+  dh: z.optional(z.number()),
+  hashDistance: z.optional(z.int().check(z.nonnegative())),
+  previousHash: z.optional(z.string().check(z.regex(/^[a-f0-9]{16,64}$/))),
+  currentHash: z.optional(z.string().check(z.regex(/^[a-f0-9]{16,64}$/))),
+})
+export type FreezeViolationDelta = z.infer<typeof FreezeViolationDeltaSchema>
+export const FreezeViolationSchema = z.strictObject({
+  zoneId: FreezeZoneIdSchema,
+  label: limited(160, 1).check(z.regex(/\S/)),
+  reason: FreezeViolationReasonSchema,
+  deltaMetrics: FreezeViolationDeltaSchema,
+  affectedFiles: z.array(limited(4096, 1)).check(z.maxLength(128)),
+})
+export type FreezeViolation = z.infer<typeof FreezeViolationSchema>
+
 export const SnapshotMetadataSchema = z.strictObject({
   id, pageUrl: page, createdAt: timestamp,
   viewport: z.strictObject({ width: dimension, height: dimension }),
   title: z.optional(z.string()),
+  freezeViolations: z.optional(z.array(FreezeViolationSchema)),
 })
 export type SnapshotMetadata = z.infer<typeof SnapshotMetadataSchema>
 const at = z.optional(z.int().check(z.nonnegative()))
@@ -151,11 +181,16 @@ export const WsMessageSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('annotation:resolved'), payload: z.strictObject({
     id, summary: limited(2000, 1), snapshotId: z.optional(z.uuidv4()),
   }) }),
+  z.strictObject({ type: z.literal('annotation:acknowledged'), payload: z.strictObject({
+    id, summary: limited(2000, 1), snapshotId: z.optional(z.uuidv4()),
+  }) }),
   z.strictObject({ type: z.literal('visual:ready'), visible: z.boolean() }),
   z.strictObject({ type: z.literal('visual:request'), requestId: z.uuidv4(),
     selectors: z.array(selector).check(z.maxLength(64)) }),
   z.strictObject({ type: z.literal('snapshot:created'), id: z.uuidv4(), visualCaptured: z.boolean() }),
   z.strictObject({ type: z.literal('snapshot:restored'), id: z.uuidv4(), backupId: z.uuidv4() }),
   z.strictObject({ type: z.literal('snapshot:capture'), payload: SnapshotMetadataSchema }),
+  z.strictObject({ type: z.literal('shield:violation'), snapshotId: z.uuidv4(), violations: z.array(FreezeViolationSchema) }),
+  z.strictObject({ type: z.literal('shield:changed'), count: z.int().check(z.nonnegative()) }),
 ])
 export type WsMessage = z.infer<typeof WsMessageSchema>

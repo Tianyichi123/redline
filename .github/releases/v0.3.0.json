@@ -1,0 +1,15 @@
+[
+  {
+    "tag": "v0.3.0",
+    "title": "Redline v0.3.0 · 精调与守护",
+    "edition": "unified",
+    "assets": [
+      "Redline-0.3.0.zip",
+      "redline-cli-0.3.0.tgz",
+      "redline-codex-0.3.0.zip",
+      "redline-dsh-0.3.0.tgz",
+      "redline-antigravity-0.3.0.zip",
+      "SHA256SUMS.txt"
+    ]
+  }
+]

@@ -1,6 +1,8 @@
 import * as z from 'zod/mini'
-import { ArrowVectorSchema, DomFingerprintSchema, MAX_DATA_URL, PrioritySchema } from './wire.js'
+import { ArrowVectorSchema, DomFingerprintSchema, FreezeViolationSchema, MAX_DATA_URL, PrioritySchema } from './wire.js'
 import { LayoutIssueSchema, SnapshotIdSchema } from './timemachine.js'
+import { FreezeZoneSchema } from './shield.js'
+import { AnnotationKindSchema, StyleScrubPayloadSchema } from './scrubber.js'
 
 const nonblank = (max: number) => z.string().check(z.minLength(1), z.maxLength(max), z.regex(/\S/))
 export const AnnotationIdSchema = z.uuidv4()
@@ -19,13 +21,18 @@ export const OpenPreviewOutputSchema = z.strictObject({
 })
 export type OpenPreviewOutput = z.infer<typeof OpenPreviewOutputSchema>
 export const PendingInputSchema = z.strictObject({})
-export const PendingOutputSchema = z.strictObject({ annotations: z.array(z.strictObject({
-  annotation_id: AnnotationIdSchema, user_note: z.string(), priority: z.optional(PrioritySchema),
-  annotated_crop_image_path: nonblank(8192),
-  annotated_crop_image_base64: z.string().check(z.maxLength(MAX_DATA_URL), z.regex(/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/)),
-  arrow_vector: z.nullable(ArrowVectorSchema), target_elements: z.array(DomFingerprintSchema),
-  instruction_guardrail: nonblank(2048),
-})) })
+export const PendingOutputSchema = z.strictObject({
+  annotations: z.array(z.strictObject({
+    annotation_id: AnnotationIdSchema, user_note: z.string(), priority: z.optional(PrioritySchema),
+    kind: z.optional(AnnotationKindSchema),
+    style_scrub: z.optional(StyleScrubPayloadSchema),
+    annotated_crop_image_path: nonblank(8192),
+    annotated_crop_image_base64: z.string().check(z.maxLength(MAX_DATA_URL), z.regex(/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/)),
+    arrow_vector: z.nullable(ArrowVectorSchema), target_elements: z.array(DomFingerprintSchema),
+    instruction_guardrail: nonblank(8192),
+  })),
+  active_freeze_zones: z.optional(z.array(FreezeZoneSchema)),
+})
 // A review card only needs the first source hint. The user can request the
 // full record through redline://annotation/{id} without persisting each PNG.
 export const ReviewQueueSchema = z.strictObject({ annotations: z.array(z.strictObject({
@@ -49,6 +56,7 @@ export const CaptureOutputSchema = z.strictObject({
   layout_regressions: z.strictObject({
     count: z.int().check(z.nonnegative()), issues: z.array(LayoutIssueSchema),
   }),
+  freeze_violations: z.optional(z.array(FreezeViolationSchema)),
 })
 export const ListSnapshotsInputSchema = z.strictObject({
   limit: z.optional(z.int().check(z.positive(), z.maximum(1000))),

@@ -3,13 +3,13 @@ import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import {
   CaptureInputSchema, DiffRequestSchema, DiffResponseSchema, RollbackOutputSchema, SnapshotFrameSchema,
-  SnapshotIdSchema, TimelineSchema, VisualInputSchema, type CaptureInput, type SnapshotFrame,
-  type Timeline, type VisualInput,
+  SnapshotIdSchema, TimelineSchema, VisualInputSchema, type CaptureInput, type FreezeViolation,
+  type SnapshotFrame, type Timeline, type VisualInput,
 } from '@redline/protocol'
 import { excludeLocalData } from '../annotations/git.js'
 import { exclusive } from '../annotations/lock.js'
 import { readPng } from '../annotations/png.js'
-import { restoreCodeTree, saveCodeTree, type CodeTree } from './code-tree.js'
+import { restoreCodeTree, restoreSelectedFiles, saveCodeTree, type CodeTree } from './code-tree.js'
 import { directory, inspect, readRegular, replaceFile, writeOnce } from './files.js'
 import { layoutDiff } from './layout-diff.js'
 
@@ -109,6 +109,28 @@ export class ShadowGit {
       return RollbackOutputSchema.parse({
         restored_snapshot_id: target.id, backup_snapshot_id: backup.id, changed_files_count: count,
       })
+    })
+  }
+
+  async restoreZoneFiles(baselineSnapshotId: string, lockedFiles: readonly string[]) {
+    const id = SnapshotIdSchema.parse(baselineSnapshotId)
+    return this.transaction(async (timeline) => {
+      const target = findFrame(timeline, id)
+      const backup = await this.append(timeline, { label: 'Auto-backup before shield restore' })
+      const restoredFiles = await restoreSelectedFiles(this.root, target, backup, lockedFiles, async () => {
+        await this.persist(timeline)
+      })
+      return { restoredFiles, backupSnapshotId: backup.id }
+    })
+  }
+
+  async recordViolations(snapshotId: string, violations: FreezeViolation[]) {
+    const id = SnapshotIdSchema.parse(snapshotId)
+    return this.transaction(async (timeline) => {
+      const frame = findFrame(timeline, id)
+      frame.freezeViolations = violations
+      await this.persist(timeline)
+      return frame
     })
   }
 

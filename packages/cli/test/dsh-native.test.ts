@@ -42,7 +42,8 @@ it('loads the native market tarball, isolates two DSH project sessions and relea
   const app = await upstream((_req, res) => res.writeHead(200, { 'content-type': 'text/html' }).end('ok'))
   let url: string | undefined
   try {
-    expect(tools.size).toBe(6)
+    expect(tools.size).toBe(8)
+    expect(await invoke('list_freeze_zones')).toEqual({ zones: [] })
     await expect(tools.get('open_redline')!.execute({}, { ...exec, host: 'remote' })).rejects.toThrow()
     await expect(invoke('open_redline', { target: 'https://example.org' })).rejects.toThrow()
     const preview = OpenPreviewOutputSchema.parse(await invoke('open_redline', { target: app.url, open_browser: false }))

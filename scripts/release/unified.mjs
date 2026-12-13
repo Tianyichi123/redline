@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../..')
 const runtime = join(root, 'packages/cli/dist')
-const [release] = JSON.parse(await readFile(join(root, '.github/releases/v0.2.1.json'), 'utf8'))
+const [release] = JSON.parse(await readFile(join(root, '.github/releases/v0.3.0.json'), 'utf8'))
 const version = release.tag.slice(1)
 if (!process.argv[2]) throw new Error('Supply an output directory')
 const output = resolve(process.argv[2])
@@ -28,6 +28,7 @@ try {
   const main = join(temp, 'Redline')
   await bundle(join(main, 'runtime'))
   await cp(join(root, 'docs/quickstart.zh-CN.md'), join(main, '先读我.md'))
+  await cp(join(root, 'docs/quickstart.md'), join(main, 'README.md'))
   for (const [cn, en, action] of [['安装', 'Install', 'setup'], ['演示', 'Demo', 'demo']]) {
     const launcher = join(main, cn + ' Redline.command')
     await writeFile(launcher, [

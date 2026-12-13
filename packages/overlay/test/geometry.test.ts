@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arrowHead, arrowVector, cropRect, inkBounds } from '../src/geometry.js'
+import { arrowHead, arrowVector, cropRect, inkBounds, snapPoint } from '../src/geometry.js'
 import { exportScale } from '../src/capture.js'
 import { nib } from '../src/draw.js'
 
@@ -65,5 +65,15 @@ describe('annotation geometry in CSS pixels', () => {
     const end = { x: 10, y: 0 }
     expect(nib(start, end, 100).width).toBeGreaterThan(nib(start, end, 2).width)
     expect(nib(start, end, 0).width).toBeGreaterThan(1)
+  })
+  it('snaps Shift-constrained arrows to 45°, pen to axis, and box to 1:1 square', () => {
+    const from = { x: 100, y: 100 }
+    const penH = snapPoint(from, { x: 200, y: 112 }, 'pen')
+    expect(penH.y).toBeCloseTo(100)
+    expect(penH.x).toBeGreaterThan(200)
+    const arrow45 = snapPoint(from, { x: 170, y: 162 }, 'arrow')
+    expect(arrow45.x - from.x).toBeCloseTo(arrow45.y - from.y)
+    expect(snapPoint(from, { x: 160, y: 130 }, 'box')).toEqual({ x: 160, y: 160 })
+    expect(snapPoint(from, { x: 70, y: 40 }, 'box')).toEqual({ x: 40, y: 40 })
   })
 })

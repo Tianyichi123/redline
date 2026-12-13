@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   AcknowledgeOutputSchema, ApiErrorSchema, CaptureOutputSchema, LocalSessionSchema,
-  RollbackOutputSchema, SessionStatusSchema,
+  RestoreFreezeZoneOutputSchema, RollbackOutputSchema, SessionStatusSchema,
 } from '@redline/protocol'
 import { directory, inspect, readRegular, replaceFile, sha256 } from '../timemachine/files.js'
 import type { Studio } from '../timemachine/studio.js'
@@ -68,7 +68,7 @@ export async function hasVisualPeer(root: string, sessionId: string) {
   return !!(await discover(root, sessionId))?.visual
 }
 
-export type Mutations = Pick<Studio, 'acknowledge' | 'capture' | 'rollback'>
+export type Mutations = Pick<Studio, 'acknowledge' | 'capture' | 'rollback' | 'restoreFreezeZoneFiles'>
 export function stdioActions(local: Studio): Mutations {
   async function post<T>(route: string, input: unknown, schema: { parse: (data: unknown) => T }, offline: () => Promise<T>) {
     const proxy = await discover(local.root)
@@ -91,5 +91,11 @@ export function stdioActions(local: Studio): Mutations {
     acknowledge: (input) => post('annotations/ack', input, AcknowledgeOutputSchema, () => local.acknowledge(input)),
     capture: (input) => post('snapshots', input, CaptureOutputSchema, () => local.capture(input)),
     rollback: (input) => post('snapshots/restore', input, RollbackOutputSchema, () => local.rollback(input)),
+    restoreFreezeZoneFiles: (input) => post(
+      'shields/' + encodeURIComponent(input.zone_id) + '/restore',
+      {},
+      RestoreFreezeZoneOutputSchema,
+      () => local.restoreFreezeZoneFiles(input),
+    ),
   }
 }

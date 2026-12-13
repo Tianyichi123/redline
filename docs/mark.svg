@@ -1,21 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 116" role="img" aria-labelledby="title">
-  <title id="title">Redline · Visual time machine</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 104" role="img" aria-labelledby="title">
+  <title id="title">Redline · Visual Time-Machine &amp; Red-Pen to Code</title>
   <defs>
-    <linearGradient id="plate" x2="0.7" y2="1"><stop stop-color="#252631"/><stop offset="1" stop-color="#0c0d12"/></linearGradient>
-    <linearGradient id="ink" x1="0" y1="1" x2=".8" y2="0"><stop stop-color="#fc3029"/><stop offset="1" stop-color="#ff6555"/></linearGradient>
+    <linearGradient id="plate" x1="16" y1="0" x2="404" y2="104" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#171920"/>
+      <stop offset="1" stop-color="#0A0B0F"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="1" x2=".6" y2="0">
+      <stop stop-color="#E62B22"/>
+      <stop offset="1" stop-color="#FF5447"/>
+    </linearGradient>
   </defs>
-  <rect x="10" y="5" width="460" height="106" rx="27" fill="url(#plate)" stroke="#393945"/>
-  <g fill="none" stroke-width="5" stroke-linecap="round">
-    <path stroke="#f2f2f6" d="M67 28a30 30 0 1 0 29 35M69 43v16l9 5"/>
-    <path stroke="url(#ink)" stroke-width="10" d="m50 75 47-47"/>
-    <path stroke="#ff4139" stroke-width="6" d="M83 83h27"/>
+  <rect x="2" y="2" width="416" height="100" rx="22" fill="url(#plate)" stroke="#2F3340" stroke-width="1.5"/>
+  <!-- Embedded R arrow-pencil badge -->
+  <g transform="translate(14 14) scale(.95)">
+    <rect x="1" y="1" width="78" height="78" rx="18" fill="#101218" stroke="#2D313D" stroke-width="1.5"/>
+    <path fill="#F5F6FA" d="M41.6 18.5H54c9.2 0 14.5 5.4 13.1 13.2-1 5.6-4.8 9.7-10.3 11.4l8.8 14.6h6.4l-2.3 7.3H57.4L47.3 47.2H36l2.4-7.6h12.3c4.7 0 7.7-2.2 8.4-6.1.7-3.8-1.6-6.2-6.2-6.2h-8.5z"/>
+    <path fill="url(#red)" d="M35.4 12.2 18.2 25.4h7.5L16.8 55l8.8 2.6 8.9-30.2h7.6z"/>
+    <path fill="#F6CCC6" d="M16.8 55 13.7 66.2l11.9-8.6z"/>
+    <path fill="#FF4136" d="M14.7 62.6 13.7 66.2l3.1-2.2z"/>
+    <path fill="url(#red)" d="M29.4 58.6h14.4l2.9 6.4H27.6z"/>
   </g>
-  <g fill="none" stroke="#fafafa" stroke-linejoin="round" stroke-linecap="round" stroke-width="8">
-    <path d="M146 82V34h20c20 0 20 26 0 26h-20m18 0 17 22"/>
-    <path id="e" d="M225 76c-10 10-30 8-30-11s29-24 30-1h-28"/>
-    <path d="M270 33v49m0-17a15 17 0 1 0 0 .1M289 33v49m18-31v31m19 0V50m0 15c0-20 29-23 29-2v19"/>
-    <path d="M399 76c-10 10-30 8-30-11s29-24 30-1h-28"/>
+  <!-- Pure geometric Redline wordmark with crimson dot on i -->
+  <g fill="none" stroke="#F5F6FA" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- R -->
+    <path d="M118 75V29h19c11 0 16.5 5.4 16.5 13.5S148 56 137 56h-19m17.5 0L153 75"/>
+    <!-- e -->
+    <path d="M170 60h31c0-10.5-6.6-17.5-15.5-17.5-9.5 0-16 7.3-16 16.8 0 10 6.8 16.2 17 16.2 6.2 0 10.6-2 13.5-5.2"/>
+    <!-- d -->
+    <path d="M248 27v48m0-15.8c0-9.4-6.6-16.7-15.6-16.7-9.2 0-15.8 7.3-15.8 16.7 0 9.4 6.6 16.3 15.8 16.3 9 0 15.6-6.9 15.6-16.3"/>
+    <!-- l -->
+    <path d="M266 27v48"/>
+    <!-- i stem -->
+    <path d="M284 44.5V75"/>
+    <!-- n -->
+    <path d="M303 75V44.5m0 12.5c0-9.5 6.4-14.5 14.3-14.5 8.4 0 13.7 5.2 13.7 14.8V75"/>
+    <!-- e -->
+    <path d="M349 60h31c0-10.5-6.6-17.5-15.5-17.5-9.5 0-16 7.3-16 16.8 0 10 6.8 16.2 17 16.2 6.2 0 10.6-2 13.5-5.2"/>
   </g>
-  <circle cx="307" cy="36" r="5" fill="#ff4b41"/>
-  <path fill="url(#ink)" d="m428 31 9 0-13 54h-9z"/>
+  <circle cx="284" cy="29.5" r="4.8" fill="#FF453A"/>
 </svg>

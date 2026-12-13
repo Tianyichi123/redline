@@ -88,9 +88,14 @@ export async function saveCodeTree(root: string): Promise<CodeTree> {
     : { backend: 'blobs', treeHash: await saveBlobs(root) }
 }
 
-async function stageGit(git: Git, treeHash: string, stage: string, files: Entry[]) {
+async function stageGit(git: Git, treeHash: string, stage: string, files: Entry[], selective = false) {
   await git('read-tree', treeHash)
-  await git('checkout-index', '-a', '-f', '--prefix=' + stage + sep)
+  if (!files.length) return
+  if (selective) {
+    await git('checkout-index', '-f', '--prefix=' + stage + sep, '--', ...files.map((file) => file.path))
+  } else {
+    await git('checkout-index', '-a', '-f', '--prefix=' + stage + sep)
+  }
   for (const file of files) {
     const path = join(stage, file.path)
     const bytes = await readLeaf(path, file.mode === '120000')
@@ -156,6 +161,54 @@ export async function restoreCodeTree(root: string, target: CodeTree, backup: Co
       },
     })
     return changed.size
+  } finally {
+    await rm(stage, { recursive: true, force: true }).catch(() => {})
+  }
+}
+
+/**
+ * Restore ONLY the specified workspace-relative paths from target's treeHash,
+ * leaving every other modified or untracked file in the workspace untouched.
+ */
+export async function restoreSelectedFiles(
+  root: string, target: CodeTree, backup: CodeTree, allowedFiles: readonly string[], commit: () => Promise<void>,
+): Promise<string[]> {
+  if (target.backend !== backup.backend) throw new Error('Snapshot backend changed')
+  const allowed = new Set(allowedFiles)
+  if (!allowed.size) {
+    await commit()
+    return []
+  }
+  const git = target.backend === 'git' ? await plumbing(root) : undefined
+  const read = (hash: string) => git ? gitEntries(git, hash) : blobEntries(root, hash)
+  const current = await read(backup.treeHash)
+  const desired = await read(target.treeHash)
+  const changed = new Set([...allowed].filter((path) => {
+    const a = current.get(path), b = desired.get(path)
+    return a?.hash !== b?.hash || a?.mode !== b?.mode
+  }))
+  if (!changed.size) {
+    await commit()
+    return []
+  }
+  const writes = [...desired.values()].filter((file) => changed.has(file.path))
+  const stage = await mkdtemp(join(root, '.redline', 'shield-restore-'))
+  try {
+    if (git) await stageGit(git, target.treeHash, stage, writes, true)
+    else await stageBlobs(root, new Map(writes.map((entry) => [entry.path, entry])), stage)
+    const dirs = await preflight(root, writes, current)
+    const live = await saveCodeTree(root)
+    if (live.backend !== backup.backend || live.treeHash !== backup.treeHash) {
+      throw new Error('Files changed after backup. Restore cancelled.')
+    }
+    const removals = [...current.values()].filter((file) => changed.has(file.path))
+    await applyCheckout({
+      root, stage, git: !!git, removals, dirs, writes,
+      async commit() {
+        await commit()
+      },
+    })
+    return [...changed].sort()
   } finally {
     await rm(stage, { recursive: true, force: true }).catch(() => {})
   }

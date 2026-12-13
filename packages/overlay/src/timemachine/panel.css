@@ -3,23 +3,27 @@
   --dim: #a3a5b0;
   --edge: #ffffff20;
   --red: #ff554c;
-  --ease: cubic-bezier(.19,1,.22,1);
+  --ease: cubic-bezier(.22,1,.36,1);
   position: absolute; inset: 0; z-index: 4;
   display: grid; grid-template: minmax(0,1fr) auto / minmax(0,1fr);
   padding: 20px max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));
   gap: 14px; color: #f8f9fb; font: 500 13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.tm button {
+.tm button, .tm-save {
   width: auto; height: 32px; padding: 0 11px; flex: none; border-radius: 8px;
   color: #eeeef1; letter-spacing: .1px; gap: 6px; font-size: 12px;
   transition: color .18s, background .18s, border-color .18s;
 }
+.tm-save { display: inline-flex; align-items: center; text-decoration: none; border: 1px solid var(--edge) }
+.tm-save:hover { background: #ffffff12; color: #fff }
+.tm-save svg { width: 15px; height: 15px }
+.tm-swap { border: 1px solid var(--edge) }
 .tm button:active:not(:disabled) { transform: none }
 .tm button:focus-visible { outline: 2px solid #ffe8df; outline-offset: -2px }
 .tm button svg { width: 16px; height: 16px }
 .tm .tm-x { font: 300 23px/1 Arial,sans-serif; color: #c4c4cf; padding: 0; width: 32px }
-.tm-scrim { display: none; position: absolute; inset: 0; background: #09090eac; backdrop-filter: blur(9px); pointer-events: auto; animation: tm-fade .22s ease-out }
+.tm-scrim { display: none; position: absolute; inset: 0; background: #09090ea6; backdrop-filter: blur(8px); pointer-events: auto; animation: tm-fade .18s ease-out }
 .tm.viewing .tm-scrim { display: block }
 .tm-tray,.tm-view,.tm-confirm {
   background: linear-gradient(125deg,#ffffff07,transparent 40%),var(--pane);
@@ -29,7 +33,7 @@
 }
 .tm-tray {
   grid-row: 2; justify-self: center; width: min(100%,1340px); min-width: 0;
-  padding: 12px 16px 10px; animation: tm-up .4s var(--ease);
+  padding: 12px 16px 10px; animation: tm-up .24s var(--ease);
 }
 .tm-bar,.tm-brand,.tm-shoot,.tm-rail,.tm-meta,.tm-view-bar,.tm-modes,.tm-legend,.tm-alpha {
   display: flex; align-items: center; gap: 10px;
@@ -94,7 +98,7 @@
 .tm-view {
   grid-row: 1; align-self: center; justify-self: center; width: min(100%,1140px); height: min(100%,850px);
   min-height: 0; min-width: 0; display: grid; grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
-  padding: 10px 12px 0; animation: tm-in .32s var(--ease); background-color: #131419;
+  padding: 10px 12px 0; animation: tm-in .22s var(--ease); background-color: #131419;
 }
 .tm-view-bar { padding: 0 2px 10px 6px; gap: 12px }
 .tm-heading { font-size: 14px; line-height: 32px; letter-spacing: -.3px; margin-right: auto }
@@ -173,7 +177,7 @@
 .tm-alpha b { width: 4ch; flex: none }
 .tm-confirm {
   position: absolute; right: 18px; bottom: calc(100% + 9px); width: min(336px,calc(100% - 36px));
-  border-radius: 15px; padding: 17px; background-color: #191b21; animation: tm-up .26s var(--ease);
+  border-radius: 15px; padding: 17px; background-color: #191b21; animation: tm-up .2s var(--ease);
 }
 .tm-confirm strong { font-size: 14px }
 .tm-confirm p { margin: 8px 0 16px; color: #c0c2cf; font-size: 12px; line-height: 1.65 }
@@ -181,9 +185,9 @@
 .tm-confirm [data-do=confirm],.tm-confirm [data-do=confirm]:hover:not(:disabled) { color: white; background: #df392f; font-weight: 600 }
 .tm[aria-busy=true] .tm-brand svg { animation: tm-fade .55s ease-in-out infinite alternate }
 .tm[aria-busy=true] button { cursor: progress }
-@keyframes tm-fade { from { opacity: .12 } }
-@keyframes tm-up { from { opacity: 0; transform: translateY(18px) } }
-@keyframes tm-in { from { opacity: 0; transform: translateY(4px) scale(.98) } }
+@keyframes tm-fade { from { opacity: 0 } }
+@keyframes tm-up { from { opacity: 0; transform: translateY(8px) } }
+@keyframes tm-in { from { opacity: 0; transform: translateY(4px) scale(.988) } }
 @media (max-width: 900px) {
   .tm-guide { display: none }
 }

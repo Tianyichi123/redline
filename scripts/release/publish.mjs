@@ -8,7 +8,7 @@ if (!directory || GITHUB_REPOSITORY !== 'Tianyichi123/redline' || !/^[a-f0-9]{40
   throw new Error('Publishing requires the Redline repository and a pinned GitHub Actions commit')
 }
 const root = resolve(import.meta.dirname, '../..')
-const editions = JSON.parse(await readFile(join(root, '.github/releases/v0.2.1.json'), 'utf8'))
+const editions = JSON.parse(await readFile(join(root, '.github/releases/v0.3.0.json'), 'utf8'))
 const run = (...args) => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
 const repo = ['--repo', GITHUB_REPOSITORY]
 const published = JSON.parse(run('release', 'list', ...repo, '--limit', '20', '--json', 'tagName,isDraft'))

@@ -1,4 +1,6 @@
 export * from './config.js'
+export * from './scrubber.js'
 export * from './wire.js'
 export * from './timemachine.js'
+export * from './shield.js'
 export * from './mcp.js'

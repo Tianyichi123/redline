@@ -5,6 +5,7 @@ import { stripVTControlCharacters } from 'node:util'
 import { inspectWorkspaceProxy } from '@redline/core'
 import { ProxyConfigSchema, ProxyHealthSchema } from '@redline/protocol'
 import { hosts, planInit, type Host } from './init.js'
+import { VERSION } from './version.js'
 
 type Options = { root: string, cli: string, adapters: string, port: number, exactPort?: boolean, plugin?: boolean }
 type HostCheck = {
@@ -36,7 +37,7 @@ async function checkHost(options: Options, name: Host, home: string, env: NodeJS
     const plan = await planInit(settings, home, env).catch(error => {
       if (options.plugin) throw error
       return planInit({ ...settings, plugin: true }, home, env).catch(async problem => {
-        const cli = await realpath(join(home, '.redline-plugin', '0.2.1', 'index.js')).catch(() => undefined)
+        const cli = await realpath(join(home, '.redline-plugin', VERSION, 'index.js')).catch(() => undefined)
         if (!cli || cli === settings.cli) throw problem
         return planInit({ ...settings, cli, plugin: true }, home, env)
       })

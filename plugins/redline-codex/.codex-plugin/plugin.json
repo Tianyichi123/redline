@@ -1,6 +1,6 @@
 {
   "name": "redline-codex",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "在当前项目打开 Redline 预览，圈改界面、核对源码、对比修改前后的快照。",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",

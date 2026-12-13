@@ -55,10 +55,16 @@ export async function handleHttp(
   }
   if (path === '/__redline/api/locate') return annotations(req, res, true)
   if (path === '/__redline/mcp' || path === '/__redline/api/session'
-    || path === '/__redline/api/annotations/ack' || path?.startsWith('/__redline/api/snapshots')) {
+    || path === '/__redline/api/annotations/ack' || path?.startsWith('/__redline/api/snapshots')
+    || path === '/__redline/api/shields' || path?.startsWith('/__redline/api/shields/')) {
     return studio(req, res)
   }
   if (path === '/__redline/api/health') {
+    const origin = req.headers.origin
+    if (origin && (origin === 'dsh-app://app' || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(origin))) {
+      res.setHeader('access-control-allow-origin', origin)
+      res.setHeader('vary', 'origin')
+    }
     res.setHeader('x-redline-proxy', '1')
     const health = ProxyHealthSchema.parse({ status: 'ok', target: resolver.current, proxyPort: port })
     return reply(res, 200, 'application/json', JSON.stringify(health))
@@ -71,6 +77,16 @@ export async function handleHttp(
   }
   if (path === '/__redline/overlay.js') {
     const bundle = await readFile(overlay ?? new URL(import.meta.resolve('@redline/overlay/bundle')))
+    return reply(res, 200, 'text/javascript', bundle)
+  }
+  if (path === '/__redline/shield.js') {
+    const target = overlay ? new URL('./shield.js', overlay) : new URL(import.meta.resolve('@redline/overlay/shield'))
+    const bundle = await readFile(target)
+    return reply(res, 200, 'text/javascript', bundle)
+  }
+  if (path === '/__redline/scrubber.js') {
+    const target = overlay ? new URL('./scrubber.js', overlay) : new URL(import.meta.resolve('@redline/overlay/scrubber'))
+    const bundle = await readFile(target)
     return reply(res, 200, 'text/javascript', bundle)
   }
   if (path === '/__redline/ws') return reply(res, 426, 'text/plain', 'WebSocket upgrade required')

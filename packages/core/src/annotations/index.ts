@@ -5,6 +5,7 @@ import {
   DomFingerprintSchema, LocateResponseSchema, PriorityUpdateSchema, WsMessageSchema, type WsMessage,
 } from '@redline/protocol'
 import { locateTargets } from '../locator/index.js'
+import { enrichStyleScrub } from '../scrubber/index.js'
 import { annotationStore, SubmissionConflict } from './store.js'
 import { readPng } from './png.js'
 
@@ -107,11 +108,17 @@ export function annotationApi(root: string, notify: (event: WsMessage) => void) 
         ? createHash('sha256').update(JSON.stringify(annotation)).update(bytes).digest('hex')
         : undefined
       annotation.targets = await locateTargets(root, annotation.targets)
+      if (annotation.kind === 'style_scrub' && annotation.style_scrub) {
+        annotation.style_scrub = await enrichStyleScrub(root, annotation.style_scrub, annotation.targets)
+      }
       const { record, created } = await store.create(annotation, bytes, requestHash)
       if (!created) return json(res, 200, record)
       const { id, createdAt, status, pageUrl } = record
       notify(WsMessageSchema.parse({ type: 'annotation:created', payload: {
-        id, createdAt, status, pageUrl, priority: record.priority, selector: record.targets[0]?.selector,
+        id, createdAt, status, pageUrl, priority: record.priority,
+        ...(record.kind ? { kind: record.kind } : {}),
+        ...(record.style_scrub ? { style_scrub: record.style_scrub } : {}),
+        selector: record.style_scrub?.selector ?? record.targets[0]?.selector,
       } }))
       return json(res, 201, record)
     } catch (error) {

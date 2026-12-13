@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="504" height="30" viewBox="0 0 504 30" role="img" aria-label="v0.2.1 · Node 22.14+ · MCP · Local first">
-  <g fill="#16171e" stroke="#373943">
-    <rect x="1" y="1" width="102" height="28" rx="7"/>
-    <rect x="111" y="1" width="145" height="28" rx="7"/>
-    <rect x="264" y="1" width="89" height="28" rx="7"/>
-    <rect x="361" y="1" width="142" height="28" rx="7"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="504" height="30" viewBox="0 0 504 30" role="img" aria-label="v0.3.0 · Node 22.14+ · MCP · Local first">
+  <g fill="#14161D" stroke="#2D303B">
+    <rect x="1" y="1" width="102" height="28" rx="8"/>
+    <rect x="111" y="1" width="145" height="28" rx="8"/>
+    <rect x="264" y="1" width="89" height="28" rx="8"/>
+    <rect x="361" y="1" width="142" height="28" rx="8"/>
   </g>
-  <g fill="#f7f7fa" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="600">
-    <text x="60" y="20">v0.2.1</text><text x="184" y="20">Node ≥ 22.14</text><text x="309" y="20">MCP</text><text x="441" y="20">Local first</text>
+  <g fill="#F5F6FA" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" font-weight="600">
+    <text x="60" y="19.5">v0.3.0</text><text x="184" y="19.5">Node ≥ 22.14</text><text x="309" y="19.5">MCP</text><text x="441" y="19.5">Local first</text>
   </g>
-  <circle cx="21" cy="15" r="4" fill="#ff483f"/><circle cx="381" cy="15" r="4" fill="#51dc98"/>
+  <circle cx="21" cy="15" r="3.8" fill="#FF453A"/><circle cx="381" cy="15" r="3.8" fill="#4FE398"/>
 </svg>

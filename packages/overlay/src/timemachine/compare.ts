@@ -1,39 +1,42 @@
 import type { LayoutIssue, SnapshotFrame } from '@redline/protocol'
 import { clamp } from '../geometry.js'
+import { tr } from '../i18n.js'
 import { snapshots } from './api.js'
 
 export const imagePath = (id: string) => '/__redline/api/snapshots/' + encodeURIComponent(id) + '/image'
-export const comparison = `
+export const comparison = () => `
   <div class="tm-view" hidden>
     <div class="tm-view-bar">
       <strong class="tm-heading"></strong>
       <div class="tm-modes">
-        <button data-mode="split" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H4v14h4m8-14h4v14h-4"/></svg>滑块</button>
-        <button data-mode="onion" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/></svg>洋葱皮</button>
+        <button data-mode="split" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H4v14h4m8-14h4v14h-4"/></svg>${tr('滑块', 'Split')}</button>
+        <button data-mode="onion" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/></svg>${tr('洋葱皮', 'Onion')}</button>
       </div>
-      <button class="tm-warnings" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" stroke-dasharray="4 3"/></svg>回归框 <span>0</span></button>
-      <button class="tm-details" aria-label="回归详情" aria-expanded="false" aria-controls="tm-report">详情<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button class="tm-x" data-do="reset" aria-label="收起对比窗">×</button>
+      <button class="tm-swap" data-do="swap" title="${tr('互换 A / B 帧', 'Swap A & B frames')}"><svg viewBox="0 0 24 24"><path d="M7 7h11m-3-3 3 3-3 3M17 17H6m3 3-3-3 3-3"/></svg>${tr('互换', 'Swap')}</button>
+      <a class="tm-save" download title="${tr('下载当前帧高清截图', 'Download frame PNG')}"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PNG</a>
+      <button class="tm-warnings" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" stroke-dasharray="4 3"/></svg>${tr('回归框', 'Alerts')} <span>0</span></button>
+      <button class="tm-details" aria-label="${tr('回归详情', 'Regression details')}" aria-expanded="false" aria-controls="tm-report">${tr('详情', 'Details')}<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="tm-x" data-do="reset" aria-label="${tr('收起对比窗', 'Close comparison')}">×</button>
     </div>
     <div class="tm-body">
       <div class="tm-well">
         <div class="tm-screen">
-          <img class="tm-base" alt="基准帧"><img class="tm-top" alt="对比帧">
+          <img class="tm-base" alt="${tr('基准帧', 'Before frame')}"><img class="tm-top" alt="${tr('对比帧', 'After frame')}">
           <div class="tm-issues" aria-hidden="true"></div>
-          <div class="tm-line" tabindex="0" role="slider" aria-label="画面对比分界线" aria-valuemin="0" aria-valuemax="100">
+          <div class="tm-line" tabindex="0" role="slider" aria-label="${tr('画面对比分界线', 'Comparison divider')}" aria-valuemin="0" aria-valuemax="100">
             <span><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg></span>
           </div>
         </div>
-        <div class="tm-noimage">仅保存了代码，可以恢复文件。请选择两张有截图的帧进行画面对比。</div>
+        <div class="tm-noimage">${tr('仅保存了代码，可以恢复文件。请选择两张有截图的帧进行画面对比。', 'Code-only frame (still restorable). Pick two frames with screenshots to compare visually.')}</div>
       </div>
-      <aside class="tm-report" id="tm-report" aria-label="布局回归详情" hidden>
+      <aside class="tm-report" id="tm-report" aria-label="${tr('布局回归详情', 'Layout regressions')}" hidden>
         <strong role="status"></strong>
         <div></div>
       </aside>
     </div>
     <div class="tm-legend">
       <span class="tm-a"></span>
-      <label class="tm-alpha" hidden><input type="range" min="0" max="100" value="50" aria-label="对比帧透明度"><b>50%</b></label>
+      <label class="tm-alpha" hidden><input type="range" min="0" max="100" value="50" aria-label="${tr('对比帧透明度', 'Overlay opacity')}"><b>50%</b></label>
       <span class="tm-b"></span>
     </div>
   </div>`
@@ -153,10 +156,11 @@ export class Comparison {
 
   private renderIssues(issues: LayoutIssue[], frame: SnapshotFrame) {
     this.get('.tm-warnings span').textContent = String(issues.length)
-    this.warnings.title = issues.length ? '显示或隐藏布局回归框' : '未发现新增布局异常'
+    this.warnings.title = issues.length ? tr('显示或隐藏布局回归框', 'Toggle layout regression overlays') : tr('未发现新增布局异常', 'No new layout regressions')
     this.details.disabled = false
     this.get('.tm-report strong').textContent = issues.length
-      ? '新增 ' + issues.length + ' 项 · 选择一项高亮' : '未检测到新增布局异常'
+      ? tr('新增 ' + issues.length + ' 项 · 选择一项高亮', issues.length + ' regression' + (issues.length > 1 ? 's' : '') + ' · Select to highlight')
+      : tr('未检测到新增布局异常', 'No layout regressions detected')
     const view = frame.viewport!
     const fragment = document.createDocumentFragment()
     const list = document.createDocumentFragment()
@@ -213,11 +217,18 @@ export class Comparison {
     this.view.hidden = !a
     if (!a) return
     const label = (frame: SnapshotFrame) => '#' + String(frames.indexOf(frame) + 1).padStart(2, '0') + '  ' + frame.label
-    this.get('.tm-heading').textContent = b ? '双帧对比' : '帧预览'
+    this.get('.tm-heading').textContent = b ? tr('双帧对比', 'Compare frames') : tr('帧预览', 'Frame preview')
     this.get('.tm-a').textContent = 'A   ' + label(a)
-    this.get('.tm-b').textContent = b ? 'B   ' + label(b) : '再选一帧进行对比'
+    this.get('.tm-b').textContent = b ? 'B   ' + label(b) : tr('再选一帧进行对比', 'Pick a second frame to compare')
     const visual = a.visualCaptured && (!b || b.visualCaptured)
-    this.get('.tm-modes').hidden = this.details.hidden = this.warnings.hidden = this.top.hidden = !visual || !b
+    this.get('.tm-modes').hidden = this.get('.tm-swap').hidden = this.details.hidden = this.warnings.hidden = this.top.hidden = !visual || !b
+    const save = this.get<HTMLAnchorElement>('.tm-save')
+    const active = b ?? a
+    save.hidden = !visual
+    if (visual) {
+      save.href = imagePath(active.id)
+      save.download = 'redline-frame-' + (frames.indexOf(active) + 1) + '.png'
+    }
     this.outlines.replaceChildren()
     this.stage.hidden = !visual
     this.get('.tm-noimage').hidden = visual
@@ -237,8 +248,8 @@ export class Comparison {
       if (version === this.request) {
         this.pair = ''
         this.get('.tm-warnings span').textContent = '—'
-        this.warnings.title = '暂时无法读取布局差异'
-        this.get('.tm-report strong').textContent = '暂时无法读取布局差异。请检查连接后重新选择两帧。'
+        this.warnings.title = tr('暂时无法读取布局差异', 'Layout diff unavailable')
+        this.get('.tm-report strong').textContent = tr('暂时无法读取布局差异。请检查连接后重新选择两帧。', 'Could not load layout diff. Check connection and re-select frames.')
         this.details.disabled = false
       }
     })

@@ -19,7 +19,7 @@ async function mount() {
   const react = {
     useState(value: unknown) {
       const i = index++
-      return [slots[i] ??= value, (next: unknown) => { slots[i] = next }]
+      return [slots[i] ??= typeof value === 'function' ? (value as () => unknown)() : value, (next: unknown) => { slots[i] = next }]
     },
     useRef(value: unknown) { return slots[index++] ??= { current: value } },
     useLayoutEffect(cb: typeof effect) { effect = cb },
@@ -81,13 +81,13 @@ it('binds sidebar tools to the current frame, origin and navigation, and copies 
     reply(crypto.randomUUID())
     expect(buttons.has('红笔')).toBe(false)
     reply(first.nonce)
-    for (const name of ['红笔', '批注中心', '时光机']) buttons.get(name)?.()
+    for (const name of ['红笔', '绿盾', '微调', '批注中心', '时光机']) buttons.get(name)?.()
     expect(postMessage.mock.calls.map(([data, target]) => {
       const request = SidebarRequestSchema.parse(data)
       expect(request.nonce).toBe(first.nonce)
       expect(target).toBe('http://127.0.0.1:4399')
       return request.action
-    })).toEqual(['ping', 'pen', 'inbox', 'timeline'])
+    })).toEqual(['ping', 'pen', 'shield', 'scrub', 'inbox', 'timeline'])
     const second = load()
     expect(second.nonce).not.toBe(first.nonce)
     reply(first.nonce)

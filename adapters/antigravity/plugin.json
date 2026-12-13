@@ -3,7 +3,7 @@
   "name": "redline",
   "displayName": "Redline",
   "description": "Review red-pen notes, compare visual snapshots and verify a UI fix in your local project.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "logo": "icon.svg",
   "keywords": [
     "frontend",

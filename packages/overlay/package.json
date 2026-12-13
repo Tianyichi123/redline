@@ -1,13 +1,15 @@
 {
   "name": "@redline/overlay",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "exports": {
-    "./bundle": "./dist/overlay.js"
+    "./bundle": "./dist/overlay.js",
+    "./shield": "./dist/shield.js",
+    "./scrubber": "./dist/scrubber.js"
   },
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --platform=browser --target=es2020 --format=iife --minify --legal-comments=none --outfile=dist/overlay.js --loader:.css=text"
+    "build": "esbuild src/index.ts --bundle --platform=browser --target=es2020 --format=iife --minify --legal-comments=none --outfile=dist/overlay.js --loader:.css=text && esbuild src/shield/index.ts --bundle --platform=browser --target=es2020 --format=iife --minify --legal-comments=none --outfile=dist/shield.js --loader:.css=text && esbuild src/scrubber/index.ts --bundle --platform=browser --target=es2020 --format=iife --minify --legal-comments=none --outfile=dist/scrubber.js --loader:.css=text"
   },
   "devDependencies": {
     "@redline/protocol": "workspace:*",

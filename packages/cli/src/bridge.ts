@@ -2,8 +2,9 @@ import { realpath, stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { Studio, stdioActions } from '@redline/core'
 import {
-  AcknowledgeInputSchema, CaptureInputSchema, ListSnapshotsInputSchema,
-  OpenPreviewInputSchema, OpenPreviewOutputSchema, PendingInputSchema, RollbackInputSchema,
+  AcknowledgeInputSchema, CaptureInputSchema, ListFreezeZonesInputSchema, ListSnapshotsInputSchema,
+  OpenPreviewInputSchema, OpenPreviewOutputSchema, PendingInputSchema, RestoreFreezeZoneInputSchema,
+  RollbackInputSchema,
 } from '@redline/protocol'
 import { checkProject, pluginPreview } from './preview.js'
 
@@ -26,14 +27,22 @@ export async function workspace(path: string) {
           return OpenPreviewOutputSchema.parse(await preview.launch(OpenPreviewInputSchema.parse(input)))
         case 'get_pending_annotations': {
           PendingInputSchema.parse(input)
-          const { annotations } = await studio.pending()
+          const { annotations, active_freeze_zones } = await studio.pending()
           // Keep the crop path. Avoid placing whole base64 screenshots in DSH's chat history.
-          return { annotations: annotations.map(({ annotated_crop_image_base64: _png, ...item }) => item) }
+          return {
+            annotations: annotations.map(({ annotated_crop_image_base64: _png, ...item }) => item),
+            ...(active_freeze_zones ? { active_freeze_zones } : {}),
+          }
         }
         case 'list_visual_snapshots': return studio.list(ListSnapshotsInputSchema.parse(input))
         case 'capture_visual_snapshot': return actions.capture(CaptureInputSchema.parse(input))
         case 'acknowledge_annotation': return actions.acknowledge(AcknowledgeInputSchema.parse(input))
         case 'rollback_visual_snapshot': return actions.rollback(RollbackInputSchema.parse(input))
+        case 'list_freeze_zones':
+          ListFreezeZonesInputSchema.parse(input)
+          return studio.listFreezeZones()
+        case 'restore_freeze_zone_files':
+          return actions.restoreFreezeZoneFiles(RestoreFreezeZoneInputSchema.parse(input))
         default: throw new Error('Unknown Redline tool')
       }
     },

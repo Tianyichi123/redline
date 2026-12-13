@@ -2,6 +2,7 @@ import {
   AnnotationListSchema, AnnotationRecordSchema, PriorityUpdateSchema, type AnnotationRecord,
 } from '@redline/protocol'
 import { batchHandoff, choose, exportNotes, handoff, note, priorities, source, title } from './review-model.js'
+import { isZh, tr } from './i18n.js'
 import { icon } from './ui.js'
 import css from './inbox.css'
 
@@ -12,64 +13,68 @@ type Actions = {
 }
 
 const api = '/__redline/api/annotations'
-const options = Object.entries(priorities).map(([key, name]) =>
-  '<option value="' + key + '">' + name + '</option>').join('')
-const markup = `
+const priorityLabel = (p: keyof typeof priorities) =>
+  isZh() ? priorities[p] : p === 'high' ? 'High' : p === 'low' ? 'Low' : 'Normal'
+const buildMarkup = () => {
+  const options = (['high', 'normal', 'low'] as const).map(key =>
+    '<option value="' + key + '">' + priorityLabel(key) + '</option>').join('')
+  return `
   <div class="inbox-panel">
     <div class="inbox-bar">
-      <button id="inbox-back" aria-label="返回列表">${icon('back')}</button>
-      <strong>${icon('inbox')}批注中心</strong>
+      <button id="inbox-back" aria-label="${tr('返回列表', 'Back to list')}">${icon('back')}</button>
+      <strong>${icon('inbox')}${tr('批注中心', 'Review inbox')}</strong>
       <div class="inbox-export">
         <span role="status"></span>
-        <button id="inbox-md" title="导出筛选结果为 Markdown" disabled>${icon('download')}Markdown</button>
-        <button id="inbox-json" title="导出筛选结果为 JSON" disabled>${icon('download')}JSON</button>
+        <button id="inbox-md" title="${tr('导出筛选结果为 Markdown', 'Export filtered notes as Markdown')}" disabled>${icon('download')}Markdown</button>
+        <button id="inbox-json" title="${tr('导出筛选结果为 JSON', 'Export filtered notes as JSON')}" disabled>${icon('download')}JSON</button>
       </div>
-      <button id="inbox-close" aria-label="关闭批注中心" title="关闭 · Esc">${icon('close')}</button>
+      <button id="inbox-close" aria-label="${tr('关闭批注中心', 'Close inbox')}" title="${tr('关闭 · Esc', 'Close · Esc')}">${icon('close')}</button>
     </div>
     <div class="inbox-browser">
       <div class="inbox-filters">
-        <label>${icon('search')}<input id="inbox-search" type="search" placeholder="搜索便签、源码、选择器…" aria-label="搜索批注" autocomplete="off"></label>
-        <select id="inbox-filter" aria-label="筛选优先级"><option value="">全部优先级</option>${options}</select>
+        <label>${icon('search')}<input id="inbox-search" type="search" placeholder="${tr('搜索便签、源码、选择器…', 'Search notes, source, selector…')}" aria-label="${tr('搜索批注', 'Search annotations')}" autocomplete="off"></label>
+        <select id="inbox-filter" aria-label="${tr('筛选优先级', 'Filter priority')}"><option value="">${tr('全部优先级', 'All priorities')}</option>${options}</select>
       </div>
-      <div role="group" class="inbox-status" aria-label="批注状态">
-        <button data-status="" aria-pressed="true">全部<span></span></button>
-        <button data-status="pending">待处理<span></span></button>
-        <button data-status="resolved">已完成<span></span></button>
+      <div role="group" class="inbox-status" aria-label="${tr('批注状态', 'Status')}">
+        <button data-status="" aria-pressed="true">${tr('全部', 'All')}<span></span></button>
+        <button data-status="pending">${tr('待处理', 'Pending')}<span></span></button>
+        <button data-status="resolved">${tr('已完成', 'Resolved')}<span></span></button>
       </div>
-      <div class="inbox-list" role="group" aria-label="批注列表" aria-keyshortcuts="ArrowUp ArrowDown"></div>
+      <div class="inbox-list" role="group" aria-label="${tr('批注列表', 'Annotation list')}" aria-keyshortcuts="ArrowUp ArrowDown"></div>
       <div class="inbox-batch">
-        <span>↑ ↓ 切换批注</span>
-        <button id="inbox-copy-all" title="复制所有筛选结果给 AI" disabled>${icon('copy')}<b></b></button>
+        <span>${tr('↑ ↓ 切换批注', '↑ ↓ Switch notes')}</span>
+        <button id="inbox-copy-all" title="${tr('复制所有筛选结果给 AI', 'Copy all filtered notes for AI')}" disabled>${icon('copy')}<b></b></button>
       </div>
     </div>
     <div class="inbox-empty">
       ${icon('inbox')}<strong></strong><span></span>
-      <button id="inbox-retry" hidden>重试</button>
+      <button id="inbox-retry" hidden>${tr('重试', 'Retry')}</button>
     </div>
     <div class="inbox-detail" hidden>
       <div class="inbox-scroll">
         <div class="inbox-meta">
           <b></b><time></time>
-          <label>优先级<select id="inbox-priority">${options}</select></label>
+          <label>${tr('优先级', 'Priority')}<select id="inbox-priority">${options}</select></label>
         </div>
         <div class="inbox-note"></div>
         <div class="inbox-image"></div>
         <div class="inbox-caption"><code></code><span></span></div>
-        <div class="inbox-resolution" hidden><b>处理结果</b><div></div><code></code></div>
+        <div class="inbox-resolution" hidden><b>${tr('处理结果', 'Resolution')}</b><div></div><code></code></div>
         <div class="inbox-targets"></div>
         <code class="inbox-id"></code>
-        <textarea id="inbox-manual" aria-label="手动复制给 AI" readonly hidden rows="5"></textarea>
+        <textarea id="inbox-manual" aria-label="${tr('手动复制给 AI', 'Copy manually for AI')}" readonly hidden rows="5"></textarea>
       </div>
       <div class="inbox-actions">
-        <button id="inbox-locate" title="在当前页面找到并高亮批注目标">
+        <button id="inbox-locate" title="${tr('在当前页面找到并高亮批注目标', 'Locate and highlight target on page')}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
-          定位到页面
+          ${tr('定位到页面', 'Locate')}
         </button>
         <button id="inbox-compare">${icon('compare')}<span></span></button>
-        <button id="inbox-copy">${icon('copy')}复制给 AI</button>
+        <button id="inbox-copy">${icon('copy')}${tr('复制给 AI', 'Copy for AI')}</button>
       </div>
     </div>
   </div>`
+}
 
 function crop(item: AnnotationRecord, thumbnail = false) {
   const img = document.createElement('img')
@@ -112,9 +117,9 @@ export class Inbox {
     this.el.hidden = true
     this.el.className = 'inbox'
     this.el.setAttribute('role', 'dialog')
-    this.el.setAttribute('aria-label', '批注中心')
+    this.el.setAttribute('aria-label', tr('批注中心', 'Review inbox'))
     this.el.setAttribute('aria-modal', 'true')
-    this.el.innerHTML = markup
+    this.el.innerHTML = buildMarkup()
     root.append(this.el)
     this.list = this.get('.inbox-list')
     this.search = this.get<HTMLInputElement>('#inbox-search')
@@ -127,8 +132,8 @@ export class Inbox {
     this.get('#inbox-retry').onclick = () => { void this.refresh() }
     this.get('#inbox-locate').onclick = () => { if (this.selected) this.locate(this.selected) }
     this.get('#inbox-compare').onclick = () => this.actions.compare(this.selected?.resolution?.snapshotId)
-    this.get('#inbox-copy').onclick = () => { if (this.selected) void this.copy(handoff(this.selected), '这条批注') }
-    this.get('#inbox-copy-all').onclick = () => { void this.copy(batchHandoff(this.results), this.results.length + ' 条批注') }
+    this.get('#inbox-copy').onclick = () => { if (this.selected) void this.copy(handoff(this.selected), tr('这条批注', 'note')) }
+    this.get('#inbox-copy-all').onclick = () => { void this.copy(batchHandoff(this.results), tr(this.results.length + ' 条批注', this.results.length + ' notes')) }
     this.get('#inbox-md').onclick = () => download(this.results, 'md')
     this.get('#inbox-json').onclick = () => download(this.results, 'json')
     this.priority.onchange = () => { if (this.selected) void this.save(this.selected) }
@@ -144,7 +149,7 @@ export class Inbox {
   open() {
     this.el.hidden = false
     this.status = this.search.value = this.filter.value = ''
-    this.empty('正在读取批注…')
+    this.empty(tr('正在读取批注…', 'Loading annotations…'))
     // Avoid raising the virtual keyboard over the mobile list.
     const focus = matchMedia('(pointer: coarse)').matches ? this.get('#inbox-close') : this.search
     focus.focus({ preventScroll: true })
@@ -210,8 +215,8 @@ export class Inbox {
       this.render()
     } catch {
       if (signal.aborted) return
-      if (this.records.length) this.actions.message('无法刷新批注，显示上次读取的记录。', true)
-      else this.empty('无法读取批注', '请检查本地代理连接。', true)
+      if (this.records.length) this.actions.message(tr('无法刷新批注，显示上次读取的记录。', 'Could not refresh; showing cached notes.'), true)
+      else this.empty(tr('无法读取批注', 'Could not load annotations'), tr('请检查本地代理连接。', 'Check the local proxy connection.'), true)
     } finally {
       if (!signal.aborted) this.el.removeAttribute('aria-busy')
     }
@@ -238,7 +243,7 @@ export class Inbox {
       if (index < 0 || this.el.hasAttribute('aria-busy')) void this.refresh()
     } catch {
       if (this.selected?.id === item.id) this.priority.value = this.selected.priority ?? 'normal'
-      this.actions.message('优先级保存失败，请检查本地连接后重试。', true)
+      this.actions.message(tr('优先级保存失败，请检查本地连接后重试。', 'Failed to save priority. Check connection and retry.'), true)
     } finally {
       this.saving.delete(item.id)
       if (this.selected?.id === item.id) this.priority.disabled = false
@@ -246,8 +251,8 @@ export class Inbox {
   }
 
   private locate(item: AnnotationRecord) {
-    if (item.pageUrl !== location.href) return this.actions.message('请先打开批注记录的原页面，地址需完全一致。', true)
-    if (!item.targets.length) return this.actions.message('这条自由标记没有关联页面元素。', true)
+    if (item.pageUrl !== location.href) return this.actions.message(tr('请先打开批注记录的原页面，地址需完全一致。', 'Open the exact page URL recorded on this note first.'), true)
+    if (!item.targets.length) return this.actions.message(tr('这条自由标记没有关联页面元素。', 'This freehand mark has no bound DOM element.'), true)
     for (const { selector } of item.targets) {
       let matches: NodeListOf<Element>
       try { matches = document.querySelectorAll(selector) } catch { continue }
@@ -264,10 +269,10 @@ export class Inbox {
       if (rect.bottom <= 0 || rect.right <= 0 || rect.top >= innerHeight || rect.left >= innerWidth) continue
       this.close()
       this.highlight(target, item.pageUrl)
-      this.actions.message('已定位到批注目标')
+      this.actions.message(tr('已定位到批注目标', 'Target highlighted on page'))
       return
     }
-    this.actions.message('找不到唯一可见的批注目标。请检查页面内容与选择器。', true)
+    this.actions.message(tr('找不到唯一可见的批注目标。请检查页面内容与选择器。', 'Could not find a unique visible target on this page.'), true)
   }
 
   private highlight(target: Element, url: string) {
@@ -295,7 +300,7 @@ export class Inbox {
     const selected = this.selected
     try {
       await navigator.clipboard.writeText(text)
-      this.actions.message('已复制' + description + '，可粘贴给 AI')
+      this.actions.message(tr('已复制' + description + '，可粘贴给 AI', 'Copied ' + description + ' for AI'))
     } catch {
       if (!this.opened || this.selected !== selected) return
       this.el.classList.add('reading')
@@ -304,7 +309,7 @@ export class Inbox {
       this.manual.focus()
       this.manual.select()
       this.manual.scrollIntoView({ block: 'nearest' })
-      this.actions.message('浏览器未允许写入剪贴板，请手动复制选中的文字。', true)
+      this.actions.message(tr('浏览器未允许写入剪贴板，请手动复制选中的文字。', 'Clipboard blocked — copy the selected text manually.'), true)
     }
   }
 
@@ -325,8 +330,8 @@ export class Inbox {
       b.setAttribute('aria-pressed', String(status === this.status))
       b.querySelector('span')!.textContent = String(status ? filtered.filter(a => a.status === status).length : filtered.length)
     })
-    this.get('.inbox-export span').textContent = this.results.length + ' 条'
-    this.get('#inbox-copy-all b').textContent = '复制 ' + this.results.length + ' 条给 AI'
+    this.get('.inbox-export span').textContent = tr(this.results.length + ' 条', this.results.length + ' items')
+    this.get('#inbox-copy-all b').textContent = tr('复制 ' + this.results.length + ' 条给 AI', 'Copy ' + this.results.length + ' for AI')
     for (const id of ['#inbox-copy-all', '#inbox-md', '#inbox-json']) this.get<HTMLButtonElement>(id).disabled = !this.results.length
     const current = this.selected
     this.selected = this.results.find(a => a.id === current?.id) ?? this.results[0]
@@ -347,10 +352,10 @@ export class Inbox {
       }
       const priority = item.priority ?? 'normal'
       row.dataset.priority = priority
-      row.querySelector('small')!.textContent = priorities[priority] + '优先级'
+      row.querySelector('small')!.textContent = isZh() ? priorities[priority] + '优先级' : priorityLabel(priority)
       const state = row.querySelector('b')!
       state.className = item.status
-      state.textContent = item.status === 'pending' ? '待处理' : '已完成'
+      state.textContent = item.status === 'pending' ? tr('待处理', 'Pending') : tr('已完成', 'Resolved')
       row.setAttribute('aria-pressed', String(this.selected === item))
       row.onclick = () => {
         this.select(row, item)
@@ -369,8 +374,8 @@ export class Inbox {
       this.manual.value = ''
       this.get('.inbox-image').replaceChildren()
       this.get('.inbox-targets').replaceChildren()
-      if (this.records.length) this.empty('没有匹配的批注', '试试其他关键词或筛选条件。')
-      else this.empty('还没有批注', '按 Alt + R 在页面上标记，发送后会出现在这里。')
+      if (this.records.length) this.empty(tr('没有匹配的批注', 'No matching notes'), tr('试试其他关键词或筛选条件。', 'Try another keyword or filter.'))
+      else this.empty(tr('还没有批注', 'No annotations yet'), tr('按 Alt + R 在页面上标记，发送后会出现在这里。', 'Press Alt+R to mark up the page and send a note.'))
     }
   }
 
@@ -388,34 +393,42 @@ export class Inbox {
     if (reset) this.get('.inbox-scroll').scrollTop = 0
     const state = this.get('.inbox-meta b')
     state.className = item.status
-    state.textContent = item.status === 'pending' ? '待处理' : '已完成'
-    this.get('time').textContent = new Date(item.createdAt).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' })
+    state.textContent = item.status === 'pending' ? tr('待处理', 'Pending') : tr('已完成', 'Resolved')
+    this.get('time').textContent = new Date(item.createdAt).toLocaleString(isZh() ? 'zh-CN' : undefined, { dateStyle: 'short', timeStyle: 'short' })
     this.priority.disabled = this.saving.has(item.id)
     this.priority.value = item.priority ?? 'normal'
-    this.get('.inbox-note').textContent = note(item) || '请查看截图中的红笔标记'
+    this.get('.inbox-note').textContent = note(item) || tr('请查看截图中的红笔标记', 'See red-pen marks in screenshot')
     if (reset) this.get('.inbox-image').replaceChildren(crop(item))
     this.get('.inbox-caption code').textContent = new URL(item.pageUrl).pathname
-    this.get('.inbox-caption span').textContent = (item.capture === 'fallback' ? '简化截图 · ' : '') +
+    this.get('.inbox-caption span').textContent = (item.capture === 'fallback' ? tr('简化截图 · ', 'Fallback · ') : '') +
       item.viewport.width + ' × ' + item.viewport.height
     this.get('.inbox-id').textContent = 'ID  ' + item.id
     this.get('.inbox-resolution').hidden = !item.resolution
     this.get('.inbox-resolution div').textContent = item.resolution?.summary ?? ''
     const snapshot = item.resolution?.snapshotId
-    this.get('.inbox-resolution code').textContent = snapshot ? '快照  ' + snapshot : ''
-    this.get('#inbox-compare span').textContent = snapshot ? '对比关联快照' : '对比当前快照'
+    this.get('.inbox-resolution code').textContent = snapshot ? tr('快照  ', 'Frame  ') + snapshot : ''
+    this.get('#inbox-compare span').textContent = snapshot ? tr('对比关联快照', 'Compare frame') : tr('对比当前快照', 'Compare latest')
     const targets = this.get('.inbox-targets')
     targets.replaceChildren()
     for (const target of item.targets) {
       const block = document.createElement('div')
       const file = target.source
-      const from = file?.source_confidence === 'heuristic_search' ? '候选源码' : file?.viaAncestor ? '祖先元素' : file ? '源码' : '未定位源码'
+      const from = file?.source_confidence === 'heuristic_search' ? tr('候选源码', 'Candidate')
+        : file?.viaAncestor ? tr('祖先元素', 'Ancestor') : file ? tr('源码', 'Source') : tr('未定位源码', 'Unmapped')
       const component = target.componentName ?? file?.componentName
       block.innerHTML = '<span></span><code></code><code></code>'
       block.querySelector('span')!.textContent = [from, component, target.text].filter(Boolean).join(' · ')
-      block.querySelector('code')!.textContent = file ? source(target) : ''
-      block.lastElementChild!.textContent = target.selector
+      const loc = block.querySelector('code')!
+      loc.textContent = file ? source(target) : ''
+      const sel = block.lastElementChild as HTMLElement
+      sel.textContent = target.selector
+      for (const code of [loc, sel]) {
+        if (!code.textContent) continue
+        code.title = tr('点击复制', 'Click to copy')
+        code.onclick = () => { void this.copy(code.textContent!.replace(/^≈ /, ''), tr('路径/选择器', 'reference')) }
+      }
       targets.append(block)
     }
-    if (!item.targets.length) targets.textContent = '自由标记，未关联页面元素。'
+    if (!item.targets.length) targets.textContent = tr('自由标记，未关联页面元素。', 'Freehand mark with no bound element.')
   }
 }

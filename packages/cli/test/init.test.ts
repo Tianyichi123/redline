@@ -42,16 +42,34 @@ describe('redline init', () => {
     expect((await invoke(...args, '--dry-run')).stdout).toContain('--plugin')
     expect(await readdir(home, { recursive: true })).toEqual(before)
     expect((await invoke(...args)).stdout).toContain('打开 Redline')
-    const runtime = file('.redline-plugin/0.2.1/index.js')
+    const runtime = file('.redline-plugin/0.3.0/index.js')
     const server = { command: process.execPath, args: [await realpath(runtime), '--plugin', '--root', await realpath(file('project'))] }
     expect(parse(await get(paths.codex)).mcp_servers).toMatchObject({ redline: server })
     expect(JSON.parse(await get(paths.agy)).mcpServers.redline).toEqual(server)
     expect(await get('.dsh/profiles/desktop/redline-bundle/cordis.patch.yml')).toContain(JSON.stringify(server.args))
-    expect((await promisify(execFile)(process.execPath, [runtime, '--version'])).stdout.trim()).toBe('0.2.1')
+    expect((await promisify(execFile)(process.execPath, [runtime, '--version'])).stdout.trim()).toBe('0.3.0')
     expect((await invoke(...args)).stdout).toContain('无需重复配置')
     expect((await promisify(execFile)(process.execPath, [runtime, 'doctor', '--json'], {
       cwd: file('project'), env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH },
     })).stdout.match(/"status": "matched"/g)).toHaveLength(3)
+  })
+
+  it('upgrades existing Redline entries and switches projects cleanly with setup <dir> --update', async () => {
+    await put('app-a/index.html', 'A')
+    await put('app-b/index.html', 'B')
+    await put(paths.codex, '# keep comment\n[mcp_servers.other]\ncommand = "keep"\n')
+    await put(paths.dsh, '{"dependencies":{"abc":"1.0.0"},"dsh":{"profile":{"bundles":["abc"]}}}')
+    await put(paths.agy, '{"mcpServers":{"other":{"command":"keep"}}}')
+    await invoke('setup', file('app-a'))
+    const upgraded = await invoke('setup', file('app-b'), '--update')
+    expect(upgraded.stdout).toContain('安装完成')
+    const runtime = await realpath(file('.redline-plugin/0.3.0/index.js'))
+    const expected = { command: process.execPath, args: [runtime, '--plugin', '--root', await realpath(file('app-b'))] }
+    const toml = await get(paths.codex)
+    expect(toml).toContain('# keep comment')
+    expect(parse(toml).mcp_servers).toEqual({ other: { command: 'keep' }, redline: expected })
+    expect(JSON.parse(await get(paths.agy)).mcpServers).toEqual({ other: { command: 'keep' }, redline: expected })
+    expect(await get('.dsh/profiles/desktop/redline-bundle/cordis.patch.yml')).toContain(JSON.stringify(expected.args))
   })
 
   it('retains a different host installation and only offers compatible hosts in automatic setup', async () => {

@@ -11,31 +11,34 @@ import { setup } from './setup.js'
 import { wizard } from './wizard.js'
 import { initialize } from './init.js'
 import { display, onShutdown } from './terminal.js'
+import { VERSION } from './version.js'
 
 const help = `
-  ╱ Redline  0.2.1     Visual time machine & red pen
+  ╱ Redline  ${VERSION}     Visual time machine & red pen
 
-  redline setup               选择项目，自动接入可用宿主
-  redline demo [--no-open]    打开独立演示，Shift+D 切换修复
-  redline wizard              中文安装向导，选择宿主后启动预览
+  redline setup [dir] [--update] [--yes]   一键接入或升级已检测宿主
+  redline demo [--no-open]                 打开独立演示，Shift+D 切换修复
+  redline wizard                           中文安装向导，选择宿主后启动预览
   redline doctor [--root <dir>] [--port <num>] [--json]
 
   redline [start] [--target <url>] [--port <num>] [--root <dir>] [--no-open]
-  redline [start] --plugin [--root <dir>]   MCP + 按需打开预览
+  redline [start] --plugin [--root <dir>]  MCP + 按需打开预览
   redline [start] --mcp-only [--root <dir>]
-  redline init [--host dsh|antigravity|codex|all] [--dry-run] [--root <dir>] [--port <num>]
+  redline init [--host dsh|antigravity|codex|all] [--update] [--dry-run] [--root <dir>] [--port <num>]
 
   --target      HTTP(S) origin. Auto-probe 5173, 3000, 3001, 4321, 8080, 8000
   --port        Loopback port, default 4399. Start tries the next free port
                 With init, set the DSH preview port to the actual bound port
   --root        Project directory. Defaults to the current directory
+  --update, -u  Upgrade an older Redline entry or switch its bound project
+  --yes, -y     Skip interactive confirmation in setup
   --mcp-only    MCP over stdio, no proxy or browser
   --no-open     Print the preview URL without launching a browser
   --host        Configure one integration or all three. Default detects hosts
   --dry-run     Validate and show additions without writing files
   -h, --help    Show help                               -v, --version
 
-  Alt+R  Red pen     Alt+T  Time machine     Alt+Q  Review inbox     Ctrl+C  Stop
+  Alt+R  Red pen   Alt+Q  Inbox   Alt+T  Time machine   Space  Browse   Ctrl+C  Stop
 `
 
 async function main() {
@@ -44,13 +47,18 @@ async function main() {
       help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
       root: { type: 'string' }, port: { type: 'string' }, target: { type: 'string' },
       host: { type: 'string' }, 'dry-run': { type: 'boolean' }, json: { type: 'boolean' },
+      update: { type: 'boolean', short: 'u' }, yes: { type: 'boolean', short: 'y' },
       plugin: { type: 'boolean' }, 'mcp-only': { type: 'boolean' }, 'no-open': { type: 'boolean' },
     },
   })
   if (values.help) return process.stdout.write(help + '\n')
-  if (values.version) return process.stdout.write('0.2.1\n')
+  if (values.version) return process.stdout.write(VERSION + '\n')
   const command = positionals[0] ?? 'start'
-  if (positionals.length > 1 || !['init', 'start', 'doctor', 'wizard', 'demo', 'setup'].includes(command)) throw new Error('Expected start, setup, demo, init, doctor or wizard')
+  const extra = positionals[1]
+  if ((positionals.length > 2 || (positionals.length === 2 && command !== 'setup'))
+    || !['init', 'start', 'doctor', 'wizard', 'demo', 'setup'].includes(command)) {
+    throw new Error('Expected start, setup, demo, init, doctor or wizard')
+  }
   const overlay = new URL('./overlay.js', import.meta.url)
   const playground = new URL('./playground/', import.meta.url)
   if (command === 'demo') {
@@ -61,10 +69,12 @@ async function main() {
     throw new Error('--plugin accepts only --root and --port')
   }
   if (values.json && command !== 'doctor') throw new Error('--json requires doctor')
+  if (values.yes && command !== 'setup') throw new Error('--yes requires setup')
+  if (values.update && command !== 'setup' && command !== 'init') throw new Error('--update requires setup or init')
   if (command === 'wizard' && Object.keys(values).length) throw new Error('Run redline wizard without options')
   if (values.port !== undefined && !/^\d+$/.test(values.port)) throw new Error('Expected an integer port')
   const parsed = ProxyConfigSchema.safeParse({
-    target: values.target, root: values.root, proxyPort: values.port === undefined ? undefined : Number(values.port),
+    target: values.target, root: values.root ?? extra, proxyPort: values.port === undefined ? undefined : Number(values.port),
   })
   if (!parsed.success) throw new Error('Check --target (HTTP/S origin), --root and --port (1–65535)')
   const root = await realpath(parsed.data.root ?? process.cwd())
@@ -72,8 +82,10 @@ async function main() {
   const adapters = new URL('./adapters/', import.meta.url)
   const location = { cli: fileURLToPath(import.meta.url), adapters: fileURLToPath(adapters), port: parsed.data.proxyPort }
   if (command === 'setup') {
-    if (Object.keys(values).some(k => !['host', 'dry-run', 'root'].includes(k))) throw new Error('setup accepts --root, --host and --dry-run')
-    return setup(location, values.root, values.host, !!values['dry-run'])
+    if (Object.keys(values).some(k => !['host', 'dry-run', 'root', 'update', 'yes'].includes(k))) {
+      throw new Error('setup accepts [dir], --root, --host, --update, --yes and --dry-run')
+    }
+    return setup(location, values.root ?? extra, values.host, !!values['dry-run'], !!values.update, !!values.yes)
   }
   if (command === 'wizard') return wizard(location, overlay, playground)
   if (command === 'doctor') {
@@ -87,7 +99,7 @@ async function main() {
   if (command === 'init') {
     if (values['mcp-only'] || values.target || values['no-open']) throw new Error('Unexpected start options for init')
     await initialize({
-      ...location, host: values.host, dryRun: !!values['dry-run'], root,
+      ...location, host: values.host, dryRun: !!values['dry-run'], root, replace: !!values.update,
     })
     return
   }

@@ -17,7 +17,7 @@ import { inspectWorkspaceProxy } from '../src/index.js'
 import { upstream, proxyFor } from './servers.js'
 
 const names = ['get_pending_annotations', 'acknowledge_annotation', 'capture_visual_snapshot',
-  'list_visual_snapshots', 'rollback_visual_snapshot']
+  'list_visual_snapshots', 'rollback_visual_snapshot', 'list_freeze_zones', 'restore_freeze_zone_files']
 const post = (base: string, value: unknown) => fetch(base + '/__redline/api/annotations', {
   method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(value),
 })
@@ -40,7 +40,7 @@ async function read(client: Client, uri: string) {
 }
 
 describe.each(['stdio', 'http'])('official MCP client over %s', (transport) => {
-  it('discovers exactly five tools, calls them, reads both resources and rejects invalid input', async () => {
+  it('discovers all seven tools, calls them, reads both resources and rejects invalid input', async () => {
     const root = await project()
     const proxy = await proxyFor('http://127.0.0.1:1', { root })
     const data = annotation()
@@ -78,7 +78,7 @@ describe.each(['stdio', 'http'])('official MCP client over %s', (transport) => {
       expect(TimelineSchema.parse(await read(client, 'redline://timeline')).frames).toHaveLength(0)
       for (const [i, args] of [
         { extra: true }, { annotation_id: record.id, summary: '  ' }, { label: '', path: 'unused' },
-        { limit: 0 }, { snapshot_id: '../outside' },
+        { limit: 0 }, { snapshot_id: '../outside' }, { extra: true }, { zone_id: '../bad' },
       ].entries()) {
         const invalid = await client.callTool({ name: names[i]!, arguments: args })
         expect(invalid.isError).toBe(true)

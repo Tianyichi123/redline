@@ -6,7 +6,8 @@ import { jsonObject, mergeCodex, mergeDsh, mergeMcp, table } from './config.js'
 import { applyChanges, inspect, readConfig, type Change } from './transaction.js'
 
 type InitOptions = {
-  host: string | undefined, dryRun: boolean, root: string, port: number, cli: string, adapters: string, plugin?: boolean
+  host: string | undefined, dryRun: boolean, root: string, port: number, cli: string, adapters: string,
+  plugin?: boolean, replace?: boolean,
 }
 
 export const hosts = ['dsh', 'antigravity', 'codex'] as const
@@ -48,7 +49,7 @@ export async function planInit(options: InitOptions, home = homedir(), env = pro
       if (before !== null) jsonObject(before, path)
       jsonObject(content, path)
     }
-    if (before !== null && before !== content) throw new Error('Refusing to overwrite ' + path)
+    if (before !== null && before !== content && !options.replace) throw new Error('Refusing to overwrite ' + path)
     stage(path, before, content)
   }
 
@@ -67,7 +68,7 @@ export async function planInit(options: InitOptions, home = homedir(), env = pro
     if (platform === 'codex') {
       const file = join(codex, 'config.toml')
       const before = await readConfig(file)
-      const { after, snippet } = mergeCodex(before, file, launcher)
+      const { after, snippet } = mergeCodex(before, file, launcher, options.replace)
       stage(file, before, after)
       await install(join(home, '.agents/skills/redline/SKILL.md'), await template('codex/SKILL.md'))
       preview.push(snippet.trimEnd())
@@ -81,7 +82,7 @@ export async function planInit(options: InitOptions, home = homedir(), env = pro
       }
       const file = join(plugin, 'mcp_config.json')
       const before = await readConfig(file)
-      stage(file, before, mergeMcp(before, file, launcher))
+      stage(file, before, mergeMcp(before, file, launcher, options.replace))
       preview.push(pretty({ mcpServers: { redline: launcher } }))
     } else {
       const profile = await profileFor(dsh, env)
@@ -106,7 +107,7 @@ export async function planInit(options: InitOptions, home = homedir(), env = pro
         continue
       }
       const dependency = 'link:./' + relative(profile, bundle)
-      const after = mergeDsh(before, file, dependency)
+      const after = mergeDsh(before, file, dependency, options.replace)
       const link = join(profile, 'node_modules', '@redline', 'dsh')
       const installed = await inspect(link)
       if (!installed) {

@@ -14,6 +14,8 @@ const { metafile } = await build({
 })
 await chmod('dist/index.js', 0o755)
 await cp(new URL(import.meta.resolve('@redline/overlay/bundle')), 'dist/overlay.js')
+await cp(new URL(import.meta.resolve('@redline/overlay/shield')), 'dist/shield.js')
+await cp(new URL(import.meta.resolve('@redline/overlay/scrubber')), 'dist/scrubber.js')
 await cp('../../playground/dist', 'dist/playground', { recursive: true })
 await cp('../../adapters', 'dist/adapters', {
   recursive: true, filter: path => !/(?:^|[\\/])(?:node_modules|dist|\.DS_Store|.*\.tgz)$/.test(path),

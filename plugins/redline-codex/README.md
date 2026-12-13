@@ -1,14 +1,23 @@
-# Redline · Codex 插件 v0.2.1
+# Redline · Codex 插件 v0.3.0
 
-使用 Node.js 22.14+。解压后在含 `.agents/` 和 `plugins/` 的目录运行一次。
+需要 **Node.js 22.14+**。以下两种方式任选一种（无需重复安装）：
 
 ```sh
+# 方式 A：直接从 GitHub 仓库添加插件市场
+codex plugin marketplace add Tianyichi123/redline@v0.3.0
+codex plugin add redline-codex@redline
+
+# 方式 B：离线解压 redline-codex-0.3.0.zip 后，在含 .agents/ 和 plugins/ 的目录运行
 codex plugin marketplace add .
 codex plugin add redline-codex@redline
 ```
 
-重新打开前端项目，保持项目自身的开发服务运行，在对话中选择 Redline 并说「打开 Redline」。按 Option/Alt+R 圈改并发送，再说「按优先级处理我的批注，拍帧验证」。Option/Alt+Q 进入批注中心，Option/Alt+T 对比快照。
+重启 Codex 并打开前端项目，保持项目自身的开发服务运行，在对话中选择 Redline 并说 **「打开 Redline」**。
 
-发行 ZIP 内置本地 MCP 服务，宿主需能找到 Node。直接从 GitHub 仓库添加市场时，首次使用由 npx 获取固定版本的 CLI。两种安装方式任选一种。若宿主传入的工作目录与项目不同，请停用旧入口，改用整合包的项目选择器固定目录。
+- **`Option/Alt+R`**：红笔圈改，支持画后自由滚动页面、按住 `Space` 临时浏览、撤销/重做、发送前选优先级、`⌘/Ctrl+Enter` 发送。
+- **`Option/Alt+Q`**：批注中心，搜索筛选、定位元素、批量复制给 AI 或导出 Markdown / JSON。
+- **`Option/Alt+T`**：视觉时光机，滑块/洋葱皮对比与带自动备份的安全回滚。
 
-[中文使用手册](https://github.com/Tianyichi123/redline/blob/main/docs/install.zh-CN.md)
+推荐提示词：**「按优先级处理我的 Redline 批注，核对源码，改完拍帧检查回归并确认完成」**。若宿主传入的工作目录与实际前端目录不一致，可改用三端整合包的 `setup` 命令固定项目目录。
+
+[完整中文安装与排错指南](https://github.com/Tianyichi123/redline/blob/main/docs/install.zh-CN.md)

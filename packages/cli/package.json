@@ -1,6 +1,6 @@
 {
   "name": "@redline/cli",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Annotate local web previews and rewind visual changes from your editor.",
   "type": "module",
   "engines": { "node": ">=22.14.0" },

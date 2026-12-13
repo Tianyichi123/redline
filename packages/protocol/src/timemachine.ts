@@ -1,5 +1,5 @@
 import * as z from 'zod/mini'
-import { MAX_DATA_URL, RectSchema, ViewportSchema } from './wire.js'
+import { FreezeViolationSchema, MAX_DATA_URL, RectSchema, ViewportSchema } from './wire.js'
 
 const string = (length: number, min = 1) => z.string().check(z.minLength(min), z.maxLength(length))
 const selector = string(4096)
@@ -39,6 +39,7 @@ export const SnapshotFrameSchema = z.strictObject({
   viewport: z.nullable(ViewportSchema), pageUrl: z.nullable(page), layoutBoxes: boxes,
   screenshotPath: z.nullable(string(100)), visualCaptured: z.boolean(),
   capture: z.nullable(mode), imageScale: z.nullable(scale),
+  freezeViolations: z.optional(z.array(FreezeViolationSchema)),
 }).check(z.refine((frame) => frame.visualCaptured
   ? !!frame.viewport && !!frame.capture && !!frame.imageScale && !!frame.pageUrl
     && frame.screenshotPath === 'screenshots/' + frame.id + '.png'

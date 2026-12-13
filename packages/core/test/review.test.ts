@@ -34,7 +34,7 @@ it.each([[mime, true], ['text/plain', false]] as const)('negotiates review only 
     await client.connect(transport)
     const tools = (await client.listTools()).tools
     const uri = 'ui://redline/review.html'
-    expect(tools).toHaveLength(5)
+    expect(tools).toHaveLength(7)
     const ids = tools.filter(tool => tool._meta?.ui).map(tool => tool.name)
     expect(ids.sort()).toEqual(enabled ? ['capture_visual_snapshot', 'get_pending_annotations', 'list_visual_snapshots'] : [])
     expect((await client.listResources()).resources.some(item => item.uri === uri)).toBe(enabled)

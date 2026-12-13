@@ -7,6 +7,8 @@ import {
   PendingInputSchema, PendingOutputSchema, AcknowledgeInputSchema, AcknowledgeOutputSchema,
   CaptureInputSchema, CaptureOutputSchema, ListSnapshotsInputSchema, ListSnapshotsOutputSchema,
   RollbackInputSchema, RollbackOutputSchema, AnnotationRecordSchema, TimelineSchema,
+  ListFreezeZonesInputSchema, ListFreezeZonesOutputSchema,
+  RestoreFreezeZoneInputSchema, RestoreFreezeZoneOutputSchema,
 } from '@redline/protocol'
 import type { Studio } from '../timemachine/studio.js'
 import { negotiateView } from './view.js'
@@ -26,7 +28,7 @@ export type PreviewLauncher = {
 }
 
 export function createMcpServer(studio: Studio, actions: Mutations = studio, reviewView?: () => Promise<string>, preview?: PreviewLauncher) {
-  const server = new McpServer({ name: 'redline', version: '0.2.1' })
+  const server = new McpServer({ name: 'redline', version: '0.3.0' })
   if (preview) server.registerTool('open_redline', {
     description: 'Open Redline for this workspace. Reuse its local preview or start one. Call when asked to open Redline. Never launches project scripts. Pass target only for a known local dev server.',
     inputSchema: OpenPreviewInputSchema, outputSchema: OpenPreviewOutputSchema,
@@ -58,6 +60,21 @@ export function createMcpServer(studio: Studio, actions: Mutations = studio, rev
     description: 'Back up the current workspace, then restore files from the requested snapshot and refresh the page.',
     inputSchema: RollbackInputSchema, outputSchema: RollbackOutputSchema, annotations: { destructiveHint: true },
   }, async (input) => result(await actions.rollback(RollbackInputSchema.parse(input))))
+
+  server.registerTool('list_freeze_zones', {
+    description: 'List active Visual Freeze Shield zones and their locked source files that must not be modified.',
+    inputSchema: ListFreezeZonesInputSchema, outputSchema: ListFreezeZonesOutputSchema,
+    annotations: { readOnlyHint: true },
+  }, async (input) => {
+    ListFreezeZonesInputSchema.parse(input)
+    return result(await studio.listFreezeZones())
+  })
+
+  server.registerTool('restore_freeze_zone_files', {
+    description: 'Back up the workspace, then restore ONLY the locked source files of the specified freeze zone from its baseline snapshot without touching unlocked edits.',
+    inputSchema: RestoreFreezeZoneInputSchema, outputSchema: RestoreFreezeZoneOutputSchema,
+    annotations: { destructiveHint: true },
+  }, async (input) => result(await actions.restoreFreezeZoneFiles(RestoreFreezeZoneInputSchema.parse(input))))
 
   server.registerResource('timeline', 'redline://timeline', json, async (uri) =>
     resource(uri, TimelineSchema.parse(await studio.machine.timeline())))

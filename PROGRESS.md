@@ -1,4 +1,73 @@
-# Redline · v0.2.1 · DSH 原生插件
+# Redline · Extension 2 · 参数手感滑块实时拖拽反写（Direct Scrub-to-Code）+ DSH 体验优化
+
+- **协议契约（`@redline/protocol`）**：新增 `packages/protocol/src/scrubber.ts`，定义 `StylePropertyChangeSchema`（`property`, `before`, `after`, `tailwindHint?`）、`StyleScrubPayloadSchema`（`selector`, `source_location`, `source_confidence`, `style_system`, `changes`）、`AnnotationKindSchema`（`"red_pen" | "style_scrub"`）；扩展 `AnnotationPayloadSchema`、`AnnotationRequestSchema`、`AnnotationRecordSchema` 与 `PendingOutputSchema` 支持 `kind` 与 `style_scrub`；扩展 `WsMessageSchema` 新增 `annotation:acknowledged` 通知与 DSH 侧栏 `shield` / `scrub` 指令。
+- **核心样式嗅探器与 Tailwind 映射器（`@redline/core/src/scrubber/`）**：
+  - `detect.ts`：结合目标源码文件、DOM 类名与工作区配置自动识别 `tailwind`、`css_modules`、`plain_css`、`inline_style` 或 `unknown`。
+  - `tailwind.ts`：内置纯函数 Tailwind 语义映射表（标准阶梯命中如 `8px -> rounded-lg`、`16px -> gap-4`、`8px 16px -> py-2 px-4`，非标准值自动兜底任意值语法 `rounded-[14px]`、`p-[13px]`、`text-[#ff453a]`）。
+  - `index.ts`：为 `kind: "style_scrub"` 生成紧凑低 Token MCP 护栏 `styleScrubGuardrail`，约束 Agent 仅按 `changes` 列表精准修改样式定义，完成后立即拍帧并确认批注；确认批注时同步广播 `annotation:resolved` 与 `annotation:acknowledged`。
+- **按需懒加载微调浮窗（`@redline/overlay/src/scrubber/`）**：
+  - 独立打包为 `GET /__redline/scrubber.js` 按需加载；批注态下按住 **`Shift + Click`** 点击任意元素，或点击工具栏 **微调游标**（快捷键 **`Alt + S`**）即可在元素旁弹出自动避让视口边缘的暗黑光学玻璃微调面板。
+  - 聚焦高频视觉参数：间距（`padding` / `margin` / `gap`，支持拖拽滑块与滚轮 `+/-1px`）、形态与排版（`borderRadius` / `fontSize` / `lineHeight` / `opacity`）、色彩（`color` / `backgroundColor` 紧凑色板 + 十六进制输入）。
+  - 通过 `requestAnimationFrame` 60fps 实时预览；点击 **Reset** 无痕恢复原始内联样式（原本无 `style` 属性时彻底 `removeAttribute('style')`，绝不修改宿主类名或遗留脏 `style=""`）；点击 **Apply to Code** 提交 `style_scrub`，收到 WS `annotation:acknowledged` 后自动清除临时内联预览，交由 HMR 真实源码接管。
+- **DSH 桌面端深度体验优化（`adapters/dsh/` + `packages/cli/src/bridge.ts`）**：
+  - DSH 右侧栏工具条扩展为完整 5 入口（红笔 `Alt+R` · 绿盾 `Alt+G` · 微调 `Alt+S` · 批注中心 `Alt+Q` · 时光机 `Alt+T`），新增端口记忆与 `4399–4403` 自动健康探测重连（代理启动后自动接入，无需手动点连接），原生 DSH 插件同步补齐 `list_freeze_zones`、`restore_freeze_zone_files` 与绿盾护栏透传。
+
+### `style_scrub` 协议结构与微调快捷键
+
+| 入口 / 契约 | 说明 |
+| --- | --- |
+| 快捷键 `Shift + Click`（批注态） | 点击任意页面元素立即弹出实时微调浮窗 |
+| 快捷键 `Alt + S` / 工具栏微调游标 | 进入元素拾取游标，点击目标打开实时微调浮窗 |
+| 滑块滚轮微调 | 悬停滑块或数值框滚动滚轮 `+/-1px`（按住 `Shift` 为 `+/-5px`） |
+| `GET /__redline/scrubber.js` | 按需懒加载的微调浮窗模块 IIFE |
+| `AnnotationPayload.kind` | `"red_pen" \| "style_scrub"` |
+| `AnnotationPayload.style_scrub` | `{ selector, source_location, source_confidence, style_system, changes: [{ property, before, after, tailwindHint? }] }` |
+| WS `annotation:acknowledged` | Agent 确认批注后实时广播，触发前端自动清理临时内联预览样式 |
+
+# Redline · Extension 1 · 绿盾视觉冻结区（Visual Freeze Shield）
+
+- **协议契约（`@redline/protocol`）**：新增 `packages/protocol/src/shield.ts`，定义 `FreezeZoneSchema`、`FreezeViolationSchema`（`reason: "layout_shift" | "visual_changed" | "element_missing"`）、`ShieldStoreSchema`、`ListFreezeZonesOutputSchema` 与 `RestoreFreezeZoneOutputSchema`；扩展 `SnapshotMetadataSchema` / `SnapshotFrameSchema` 支持可选 `freezeViolations`，扩展 `WsMessageSchema` 支持 `shield:violation` 与 `shield:changed`，扩展 `PendingOutputSchema` 支持 `active_freeze_zones` 并自动在 `instruction_guardrail` 中注入受保护文件约束。
+- **核心引擎与局部回滚（`@redline/core/src/shield/`）**：
+  - 持久化存储于 `<root>/.redline/shields.json`（沿用 `.git/info/exclude` 零污染规则与 `shields.lock` 互斥锁）。
+  - 创建冻结区时自动通过 Tier 1–3 源码定位链解析 `lockedSourceFiles`（严格净化路径，拒绝 `.redline/`、`.git/`、`node_modules/` 及越界路径）并绑定当前 Shadow Git 基线快照、布局框与 48-hex 区域视觉特征哈希（`hash.ts`）。
+  - 每次 `capture_visual_snapshot` 或监听自动拍帧后自动巡检所有活跃冻结区，检出 `layout_shift`、`visual_changed` 或 `element_missing` 即写入帧记录并通过 WS 实时广播 `shield:violation`。
+  - `restoreFreezeZoneFiles(zoneId)`（`code-tree.ts#restoreSelectedFiles` + `shadow-git.ts#restoreZoneFiles`）：先自动持久化完整工作区备份帧 **`Auto-backup before shield restore`**，再仅检出该冻结区绑定的 `lockedSourceFiles`（同时支持 Git 私有对象库与非 Git `.redline/blobs/`），绝不覆盖未锁定业务改动，不污染 `.git/`、HEAD 或暂存区。
+- **按需加载悬浮层（`@redline/overlay/src/shield/`）**：
+  - 工具栏新增翡翠绿 `#30D158` 绿盾工具入口（快捷键 `Alt+G`），前端模块独立打包为 `/__redline/shield.js` 按需加载，核心 `overlay.js` 保持精简。
+  - 支持点击吸附 DOM 容器或拖拽框选创建锁定区；锁定区显示低干扰 `#30D158` 细虚线框与右上角微型锁头徽章（支持点击解锁）；收到 `shield:violation` 后绿框转为脉动警示红 `#FF3B30`，并在悬浮胶囊旁弹出提示条提供 **「仅还原锁定区」** 与 **「接受改动并更新基线」**。
+
+### 新增绿盾 HTTP API 与 MCP 工具签名
+
+| 接口 / MCP Tool | 输入与输出 |
+| --- | --- |
+| `GET /__redline/api/shields` | `200` `{ zones: FreezeZone[] }` |
+| `POST /__redline/api/shields` | `CreateFreezeZoneInput` → `201` `FreezeZone` |
+| `DELETE /__redline/api/shields/{id}` | `200` 已移除的 `FreezeZone` |
+| `POST /__redline/api/shields/{id}/accept` | `200` 更新基线后的 `FreezeZone` |
+| `POST /__redline/api/shields/{id}/restore` | `200` `{ zone_id, restored_files, backup_snapshot_id, baseline_snapshot_id }` |
+| `GET /__redline/shield.js` | 按需加载的绿盾前端模块 IIFE |
+| MCP `list_freeze_zones({})` | `{ zones: FreezeZone[] }`，列出所有活跃冻结区与绑定源码路径 |
+| MCP `restore_freeze_zone_files({ zone_id })` | `{ zone_id, restored_files, backup_snapshot_id, baseline_snapshot_id }`，自动备份后仅还原锁定区源码文件 |
+| MCP `get_pending_annotations({})`（增强） | 有活跃绿盾时在 `instruction_guardrail` 追加禁止修改的源码清单，并返回 `active_freeze_zones` |
+
+### Extension 1 验证结果（2026-12-13）
+
+- **类型检查与构建**：`pnpm typecheck && pnpm -r run build` 0 错误通过；源码与测试零 `any`。
+- **全量测试**：`pnpm test` 27 个测试文件共 **180 项测试全部通过**（含新增 `packages/core/test/shield.test.ts` 6 项核心单测与集成测试，覆盖 `.redline/shields.json` 持久化、布局位移/视觉哈希/元素消失三类越界检出与 WS `shield:violation` 推送、Git 与非 Git `.redline/blobs/` 双模式局部回滚且保留未锁定文件改动 + 自动备份帧 + 零 Git 污染、以及 MCP `list_freeze_zones` / `restore_freeze_zone_files` / `get_pending_annotations` 护栏注入端到端校验）。
+- **冒烟与体积预算**：`pnpm smoke` 8/8 全部通过；核心 `overlay.js` 为 `177,676` 字节（**`55,922` 字节 gzip**，远低于 65 KB 与 60 KiB 上限），按需加载 `shield.js` 为 `58,686` 字节（**`18,895` 字节 gzip**）。
+
+
+## Redline · v0.3.0 · 自由滚动批注、中英双语界面、全新 Logo 与一键升级
+
+[English README](README.md) · [简体中文 README](README.zh-CN.md) · [English Install Guide](docs/install.md) · [中文安装教程](docs/install.zh-CN.md) · [下载页](https://github.com/Tianyichi123/redline/releases/tag/v0.3.0)
+
+- **圈画后自由滚动（文档锚定笔迹）**：`packages/overlay/src/{scroll,geometry,index,pending}.ts` 不再在画完批注后拦截滚轮或强行拉回滚动位置。草稿笔迹、便签与已发送的待处理笔迹均记录页面与内嵌滚动容器偏移并随页面平滑跟随（固定定位元素自动保持视口锚定）；提交时自动框选视口、校准目标坐标，并在跨度超过一屏时无损提示分批发送。
+- **新增交互与中英双语悬浮层**：新增浏览滚动工具（`5` / `H` 或长按 `Space` 临时穿透点击与滚动）、滚动离开后的「返回草稿」一键回位（`G`）、`Shift` 精密吸附绘制（直线 / 45° 箭头 / 正方形）、重做（`⇧⌘Z` / `Ctrl+Y`）、点击草稿便签就地编辑、工具栏发送前切换优先级（`普通 / 高优 / 低优`）、`⌘/Ctrl+Enter` 快捷发送、`?` 快捷键参考卡与 `EN/中文` 一键切换、批注中心点击源码路径/选择器复制及待处理角标、时光机「互换 A/B」与单帧 PNG 下载；`packages/overlay/src/i18n.ts` 默认随浏览器语言自动适配中英文界面。
+- **克制流畅动效、全新 Logo 与 DSH Electron 适配**：移除 `studio.css / inbox.css / panel.css` 中的过冲回弹曲线，统一采用平滑减速过渡（`cubic-bezier(.22, 1, .36, 1)`），修复批注中心优先级下拉框的垂直居中对齐；重绘红笔箭头 `R` 标志与 `docs/mark.svg`、`docs/badges.svg`、`adapters/{antigravity,dsh}/icon.svg` 及内联标识；包含 `packages/overlay/src/sidebar.ts` 对 DSH Electron 桌面端 `dsh-app://app` 来源的精确握手修复。
+- **简化安装与升级**：`packages/cli/src/{config,init,setup,index,doctor,version}.ts` 统一版本号管理，支持 `redline setup [dir] --update --yes`、`redline init --update` 及整合包交互式一键升级/切换绑定项目，只替换 Redline 自身条目并保留无关插件和 TOML 注释。整合包内置英文 `README.md` 与中文 `先读我.md`。
+- **验证结果（2026-12-13）**：全仓类型检查与构建通过；26 个测试文件共 174 项单测全部通过；8 项冒烟测试全部通过；Overlay 单文件 173,107 字节，gzip 54,666 字节（低于 61,440 字节上限）；真实浏览器（1280×640）实测圈画后自由滚动（`scrollY: 0 → 260` 笔迹准确跟随）、优先级切换、快捷键浮层、撤销/重做、发送入队、待处理角标、批注中心与时光机，全程 0 控制台报错。
+
+## Redline · v0.2.1 · DSH 原生插件
 
 [安装说明](scripts/release/dsh/README.md) · [Redline 维护的 DSH 索引](https://raw.githubusercontent.com/Tianyichi123/redline/refs/heads/codex/dsh-market/index.json) · [下载页](https://github.com/Tianyichi123/redline/releases/tag/v0.2.1)
 

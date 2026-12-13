@@ -9,6 +9,7 @@ import { inspectWorkspaceProxy } from '@redline/core'
 import { planAvailable, planInit } from './init.js'
 import { checkProject } from './preview.js'
 import { applyChanges, readConfig, type Change } from './transaction.js'
+import { VERSION } from './version.js'
 
 type Location = { cli: string, adapters: string, port: number }
 const execute = promisify(execFile)
@@ -50,7 +51,7 @@ async function runtimeFiles(source: string, destination: string) {
     if (!file.isFile()) continue
     const path = join(file.parentPath, file.name)
     const name = relative(source, path)
-    if (!/^((chunk-[\w-]+|bridge|index|overlay)\.js|THIRD_PARTY_NOTICES\.txt)$/.test(name)
+    if (!/^((chunk-[\w-]+|bridge|index|overlay|shield|scrubber)\.js|THIRD_PARTY_NOTICES\.txt)$/.test(name)
       && !name.startsWith('adapters' + sep)) continue
     const text = await readConfig(path)
     if (text === null) throw new Error('Missing runtime asset ' + name)
@@ -59,22 +60,32 @@ async function runtimeFiles(source: string, destination: string) {
   return changes
 }
 
-export async function setup(location: Location, input: string | undefined, host: string | undefined, dryRun: boolean) {
+export async function setup(
+  location: Location, input: string | undefined, host: string | undefined, dryRun: boolean,
+  update = false, assumeYes = false,
+) {
   const selected = input ?? (dryRun ? process.cwd() : await chooseDirectory())
   if (!selected) return
   const root = await realpath(resolve(selected))
   if (!(await stat(root)).isDirectory()) throw new Error('请选择项目目录')
   const source = dirname(location.cli)
   await checkProject(root, pathToFileURL(source))
-  const destination = join(await realpath(homedir()), '.redline-plugin', '0.2.1')
+  const destination = join(await realpath(homedir()), '.redline-plugin', VERSION)
   if (destination.startsWith(root + sep) || root === destination || root.startsWith(destination + sep)) {
     throw new Error('请选择独立的项目目录')
   }
   const port = (await inspectWorkspaceProxy(root))?.port ?? location.port
-  const options = { ...location, root, port, host, dryRun, plugin: true, cli: join(destination, 'index.js') }
-  const config = host ? { ...await planInit(options), skipped: [] as string[] } : await planAvailable(options)
-  const changes = [...await runtimeFiles(source, destination), ...config.changes]
-  print('\n  ╱ Redline    安装插件\n')
+  const base = { ...location, root, port, host, dryRun, plugin: true, cli: join(destination, 'index.js'), replace: update }
+  const planFor = (replace: boolean) => host
+    ? planInit({ ...base, replace }).then(plan => ({ ...plan, skipped: [] as string[] }))
+    : planAvailable({ ...base, replace })
+  let config = await planFor(update).catch(error => {
+    if (update || dryRun || input || assumeYes) throw error
+    return planFor(true)
+  })
+  const runtime = await runtimeFiles(source, destination)
+  let changes = [...runtime, ...config.changes]
+  print('\n  ╱ Redline  ' + VERSION + '  安装插件\n')
   print('  项目    ' + root)
   print('  接入    ' + config.integrations.map(item => item.name).join(' · '))
   print('  目录    ' + destination)
@@ -84,11 +95,24 @@ export async function setup(location: Location, input: string | undefined, host:
     print('  仅预览，未写入文件。')
     return
   }
-  if (changes.length && !input) {
+  const interactive = !input && !assumeYes
+  if (interactive && config.skipped.length && !update) {
     const terminal = createInterface({ input: process.stdin, output: process.stdout })
     try {
-      print('  仅向选中的宿主添加本地插件配置。插件可以读取批注、拍帧和恢复此项目。')
-      if (!/^y(es)?$/i.test((await terminal.question('  确认安装？ [y/N] › ')).trim())) return
+      const answer = (await terminal.question('  检测到旧版或其他项目的 Redline 配置，是否直接更新为当前项目？ [Y/n] › ')).trim()
+      if (!answer || /^y(es)?$/i.test(answer)) {
+        config = await planFor(true)
+        changes = [...runtime, ...config.changes]
+        print('  更新    ' + config.integrations.map(item => item.name).join(' · '))
+      }
+    } finally { terminal.close() }
+  }
+  if (changes.length && interactive) {
+    const terminal = createInterface({ input: process.stdin, output: process.stdout })
+    try {
+      print('  仅更新选中的宿主中的 Redline 条目，其他插件配置保持不变。')
+      const answer = (await terminal.question('  确认安装？ [Y/n] › ')).trim()
+      if (answer && !/^y(es)?$/i.test(answer)) return
     } finally { terminal.close() }
   }
   await applyChanges(changes, true)
