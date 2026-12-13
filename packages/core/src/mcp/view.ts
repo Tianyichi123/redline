@@ -25,7 +25,7 @@ export function negotiateView(server: McpServer, studio: Studio, view: () => Pro
       const records = await studio.annotations.list('pending')
       const queue = ReviewQueueSchema.parse({ annotations: records.map(item => ({
         annotation_id: item.id, user_note: item.strokes.filter(s => s.type === 'note').map(s => s.text).join('\n'),
-        target_elements: item.targets.slice(0, 1),
+        priority: item.priority, target_elements: item.targets.slice(0, 1),
       })) })
       return { contents: [{ uri: uri.href, mimeType: json, text: JSON.stringify(queue) }] }
     })

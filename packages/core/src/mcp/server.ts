@@ -3,6 +3,7 @@ import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mc
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import {
+  OpenPreviewInputSchema, OpenPreviewOutputSchema, type OpenPreviewInput, type OpenPreviewOutput,
   PendingInputSchema, PendingOutputSchema, AcknowledgeInputSchema, AcknowledgeOutputSchema,
   CaptureInputSchema, CaptureOutputSchema, ListSnapshotsInputSchema, ListSnapshotsOutputSchema,
   RollbackInputSchema, RollbackOutputSchema, AnnotationRecordSchema, TimelineSchema,
@@ -19,10 +20,21 @@ function resource(uri: URL, data: unknown) {
   return { contents: [{ uri: uri.href, ...json, text: JSON.stringify(data) }] }
 }
 
-export function createMcpServer(studio: Studio, actions: Mutations = studio, reviewView?: () => Promise<string>) {
-  const server = new McpServer({ name: 'redline', version: '0.1.0' })
+export type PreviewLauncher = {
+  launch(input: OpenPreviewInput): Promise<OpenPreviewOutput>
+  close(): Promise<void>
+}
+
+export function createMcpServer(studio: Studio, actions: Mutations = studio, reviewView?: () => Promise<string>, preview?: PreviewLauncher) {
+  const server = new McpServer({ name: 'redline', version: '0.2.0' })
+  if (preview) server.registerTool('open_redline', {
+    description: 'Open Redline for this workspace. Reuse its local preview or start one. Call when asked to open Redline. Never launches project scripts. Pass target only for a known local dev server.',
+    inputSchema: OpenPreviewInputSchema, outputSchema: OpenPreviewOutputSchema,
+    annotations: { destructiveHint: false, openWorldHint: false },
+  }, async input => result(OpenPreviewOutputSchema.parse(await preview.launch(OpenPreviewInputSchema.parse(input)))))
+
   const pending = server.registerTool('get_pending_annotations', {
-    description: 'Read pending red-pen notes, crop PNGs, vectors, source candidates and editing guardrails.',
+    description: 'Read pending notes, crops, vectors, source candidates and guardrails. High priority first, then normal (default), then low.',
     inputSchema: PendingInputSchema, outputSchema: PendingOutputSchema, annotations: { readOnlyHint: true },
   }, async () => result(await studio.pending()))
 

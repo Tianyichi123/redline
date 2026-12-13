@@ -59,6 +59,11 @@ async function discover(root: string, skip?: string) {
   return available.find((item) => item?.visual) ?? available.find((item) => item !== undefined)
 }
 
+export async function inspectWorkspaceProxy(root: string) {
+  const proxy = await discover(root)
+  return proxy ? { port: Number(new URL(proxy.url).port), visual: proxy.visual } : undefined
+}
+
 export async function hasVisualPeer(root: string, sessionId: string) {
   return !!(await discover(root, sessionId))?.visual
 }

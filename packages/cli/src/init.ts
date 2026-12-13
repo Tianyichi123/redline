@@ -1,14 +1,16 @@
 import { readFile, readlink } from 'node:fs/promises'
+import { stripVTControlCharacters } from 'node:util'
 import { homedir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { jsonObject, mergeCodex, mergeDsh, mergeMcp, table } from './config.js'
 import { applyChanges, inspect, readConfig, type Change } from './transaction.js'
 
 type InitOptions = {
-  host: string | undefined, dryRun: boolean, root: string, port: number, cli: string, adapters: string
+  host: string | undefined, dryRun: boolean, root: string, port: number, cli: string, adapters: string, plugin?: boolean
 }
 
-const hosts = ['dsh', 'antigravity', 'codex']
+export const hosts = ['dsh', 'antigravity', 'codex'] as const
+export type Host = typeof hosts[number]
 const pretty = (value: unknown) => JSON.stringify(value, null, 2)
 const exists = async (path: string) => !!(await inspect(path))
 async function profileFor(base: string, env: NodeJS.ProcessEnv) {
@@ -27,12 +29,13 @@ async function profileFor(base: string, env: NodeJS.ProcessEnv) {
 /** No file is created (including directories and locks) during planning. */
 export async function planInit(options: InitOptions, home = homedir(), env = process.env) {
   const { root, cli, adapters, host, port } = options
-  if (host !== undefined && host !== 'all' && !hosts.includes(host)) {
+  if (host !== undefined && host !== 'all' && !hosts.some(name => name === host)) {
     throw new Error('Expected --host dsh, antigravity, codex or all')
   }
   const changes: Change[] = []
   const preview: string[] = []
-  const launcher = { command: process.execPath, args: [cli, '--mcp-only', '--root', root] }
+  const integrations: { name: Host, detected: boolean, manual: boolean, bundle?: string }[] = []
+  const launcher = { command: process.execPath, args: [cli, options.plugin ? '--plugin' : '--mcp-only', '--root', root] }
   const template = (path: string) => readFile(join(adapters, path), 'utf8')
   const stage = (path: string, before: string | null, after: string) => {
     if (before === after) return
@@ -55,9 +58,11 @@ export async function planInit(options: InitOptions, home = homedir(), env = pro
   const paths = { dsh: env.DSH_PROFILE_DIR || dsh, antigravity: agy, codex }
   for (const platform of hosts) {
     if (host && host !== 'all' && host !== platform) continue
-    const path = paths[platform as keyof typeof paths]
+    const path = paths[platform]
     const detected = await exists(path)
     if (!host && !detected) continue
+    const integration: (typeof integrations)[number] = { name: platform, detected, manual: false }
+    integrations.push(integration)
     preview.push('', '  ' + platform + (detected ? ' · detected' : ' · new') + '    ' + path)
     if (platform === 'codex') {
       const file = join(codex, 'config.toml')
@@ -95,6 +100,8 @@ export async function planInit(options: InitOptions, home = homedir(), env = pro
       await install(join(bundle, 'cordis.patch.yml'), patch)
       preview.push('  DSH preview    http://127.0.0.1:' + port, patch.trimEnd())
       if (before === null) {
+        integration.manual = true
+        integration.bundle = bundle
         preview.push('  No initialized DSH profile. Load the bundle via Plugins → Add plugin at ' + bundle)
         continue
       }
@@ -113,15 +120,40 @@ export async function planInit(options: InitOptions, home = homedir(), env = pro
     }
   }
   if (!preview.length) throw new Error('No host found. Choose --host dsh, antigravity, codex or all.')
-  return { changes, preview }
+  return { changes, preview, integrations }
+}
+
+// Auto setup may omit an incompatible host, but it never partially applies
+// that host's files. Explicit writes to one host or all three remain atomic.
+export async function planAvailable(options: InitOptions) {
+  const plans: Awaited<ReturnType<typeof planInit>>[] = []
+  const skipped: string[] = []
+  for (const host of hosts) {
+    try {
+      const plan = await planInit({ ...options, host })
+      if (options.host === 'all' || plan.integrations[0]?.detected) plans.push(plan)
+    } catch (error) {
+      const reason = error instanceof Error ? stripVTControlCharacters(error.message) : '请检查配置'
+      skipped.push('  跳过 ' + host + '，保留已有配置 · ' + reason)
+    }
+  }
+  if (!plans.length) throw new Error(skipped.join('\n') || '未发现宿主。请打开目标编辑器一次，或用 --host 选择宿主。')
+  return {
+    changes: plans.flatMap(plan => plan.changes),
+    preview: plans.flatMap(plan => plan.preview),
+    integrations: plans.flatMap(plan => plan.integrations),
+    skipped,
+  }
 }
 
 export async function initialize(options: InitOptions) {
-  const { changes, preview } = await planInit(options)
+  const { changes, preview, skipped } = options.dryRun && options.host === 'all'
+    ? await planAvailable(options) : { ...await planInit(options), skipped: [] as string[] }
   if (!options.dryRun) await applyChanges(changes, true)
   process.stdout.write([
     '', '  ╱ Redline    ' + (options.dryRun ? 'Dry run · no files written' : 'Local integrations'),
-    ...preview, '', changes.length ? '  ' + changes.length + ' additions or updates' : '  Already configured',
-    options.dryRun ? '  Run again without --dry-run to apply.' : '  Reload the selected hosts to pick up changes.', '',
+    ...preview, ...skipped, '', changes.length ? '  ' + changes.length + ' additions or updates' : '  Already configured',
+    skipped.length ? '  Conflicts must be resolved before applying --host all. Select a single host to install separately.'
+      : options.dryRun ? '  Run again without --dry-run to apply.' : '  Reload the selected hosts to pick up changes.', '',
   ].join('\n') + '\n')
 }

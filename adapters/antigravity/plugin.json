@@ -3,19 +3,35 @@
   "name": "redline",
   "displayName": "Redline",
   "description": "Review red-pen notes, compare visual snapshots and verify a UI fix in your local project.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "logo": "icon.svg",
-  "keywords": ["frontend", "visual review", "MCP"],
-  "suggestedPrompts": ["Review the pending Redline notes", "Compare my latest Redline frames"],
+  "keywords": [
+    "frontend",
+    "visual review",
+    "MCP"
+  ],
+  "suggestedPrompts": [
+    "打开 Redline",
+    "处理高优先级批注",
+    "对比最近两帧"
+  ],
   "extensions": {
     "redline": {
       "mcp": "mcp_config.json",
       "command": "redline",
-      "args": ["--mcp-only"],
+      "args": [
+        "--mcp-only"
+      ],
       "skill": "skills/redline/SKILL.md",
-      "rules": ["rules/redline-workflow.md"],
+      "rules": [
+        "rules/redline-workflow.md"
+      ],
       "app": "mcp-app/index.html",
       "resourceUri": "ui://redline/review.html"
     }
+  },
+  "author": {
+    "name": "Tianyichi123",
+    "url": "https://github.com/Tianyichi123"
   }
 }

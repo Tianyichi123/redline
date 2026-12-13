@@ -5,14 +5,14 @@ on:
   push:
     branches: [main]
     paths:
-      - .github/releases/v0.1.0.json
+      - .github/releases/v0.2.0.json
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish-redline-v0.1.0
+  group: publish-redline-v0.2.0
   cancel-in-progress: false
 
 jobs:
@@ -40,8 +40,8 @@ jobs:
           pnpm build
           pnpm test
           pnpm smoke
-      - name: Package the four editions
-        run: node scripts/release/build.mjs "$RUNNER_TEMP/redline"
+      - name: Package the installer and three plugins
+        run: node scripts/release/unified.mjs "$RUNNER_TEMP/redline"
       - name: Publish new release tags with verified assets
         env:
           GH_TOKEN: ${{ github.token }}

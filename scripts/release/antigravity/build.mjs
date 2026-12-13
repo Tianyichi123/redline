@@ -17,44 +17,22 @@ if (!/^\d+\.\d+\.\d+$/.test(version) || JSON.parse(await read(source, 'packages/
 }
 const launch = {
   command: 'node',
-  args: ['${PLUGIN_ROOT}/scripts/server.mjs', '${REDLINE_PROJECT_ROOT}'],
+  args: ['${PLUGIN_ROOT}/scripts/index.js', '--plugin'],
 }
 Object.assign(manifest, {
   displayName: 'Redline · 红笔圈改',
   description: '在本地预览中圈出界面问题，查看批注与源码位置，对比修改前后的页面快照。',
-  suggestedPrompts: ['查看待处理的红笔批注，先核对源码位置', '对比最近两帧，检查有没有意外位移'],
+  suggestedPrompts: ['打开 Redline', '查看待处理的红笔批注，先核对源码位置', '对比最近两帧，检查有没有意外位移'],
 })
 Object.assign(manifest.extensions.redline, launch)
 const mcp = JSON.parse(await read(adapter, 'mcp_config.json'))
-mcp.mcpServers.redline = {
-  ...launch,
-  variables: [{
-    name: 'REDLINE_PROJECT_ROOT',
-    title: 'Redline 项目根目录',
-    description: '填写要修改的本地前端项目的绝对路径，与启动代理时的目录一致。请勿填写主目录、磁盘根目录或插件目录。',
-  }],
-}
-
+mcp.mcpServers.redline = launch
 const files = new Map()
 const put = (file, text) => files.set('redline/' + file, Buffer.from(text))
 const putJson = (file, value) => put(file, JSON.stringify(value, null, 2) + '\n')
 putJson('plugin.json', manifest)
 putJson('mcp_config.json', mcp)
 put('icon.svg', await read(adapter, 'icon.svg'))
-put('scripts/server.mjs', `import { realpath } from 'node:fs/promises'
-import { homedir } from 'node:os'
-import { isAbsolute, join, parse, sep } from 'node:path'
-
-const input = process.argv[2]
-if (!input || !isAbsolute(input)) throw new Error('请在插件设置中填写 Redline 项目根目录的绝对路径')
-const root = await realpath(input)
-const plugin = await realpath(join(import.meta.dirname, '..'))
-if (root === parse(root).root || root === await realpath(homedir()) || root === plugin || root.startsWith(plugin + sep)) {
-  throw new Error('请指定要修改的项目目录，不能使用磁盘根目录、主目录或插件目录')
-}
-process.argv = [process.execPath, join(import.meta.dirname, 'index.js'), '--mcp-only', '--root', root]
-await import('./index.js')
-`)
 putJson('scripts/package.json', { type: 'module', private: true })
 const entry = await read(dist, 'index.js')
 const chunks = new Set(Array.from(entry.matchAll(/["']\.\/(chunk-[\w-]+\.js)["']/g), match => match[1]))
@@ -64,10 +42,12 @@ for (const file of [...chunks, 'overlay.js', 'THIRD_PARTY_NOTICES.txt']) put('sc
 
 put('skills/redline/SKILL.md', `---
 name: redline
-description: 在 Redline 项目中读取红笔批注，定位前端源码，按要求修改，再对比页面快照、检查回归并确认已解决的批注。
+description: 打开 Redline 预览或在项目中读取红笔批注，定位前端源码，按要求修改，再对比页面快照、检查回归并确认已解决的批注。
 ---
 
 # 红笔圈改
+
+用户要求打开 Redline 时调用 \`open_redline({})\`，核对返回的项目和目标并提供预览链接。只请求打开时不要改文件。
 
 先核对 MCP 服务、编辑器和代理预览指向同一项目。宿主可能给工具名称添加前缀。
 
@@ -154,24 +134,15 @@ put('README.md', `# Redline · Antigravity 中文插件 v${version}
 
 1. 解压 ZIP，确认 \`redline/plugin.json\` 位于插件根目录。若已经用 \`redline init\` 安装同名插件，请先检查并备份原有设置，避免重复安装或覆盖。
 2. 将整个 \`redline/\` 文件夹放到项目的 \`.agents/plugins/\`。也可以在解压目录运行 \`agy plugin install ./redline\` 安装到当前用户。两种方式任选其一。
-3. 在 Antigravity 的 Customizations 中启用 Redline，或在 Antigravity CLI 的 \`/plugin\` 中开启。按提示把 \`REDLINE_PROJECT_ROOT\` 设为要修改的前端项目的**绝对路径**，不要用 \`~\`、相对路径或插件目录。配置完成前插件可能显示为禁用。切换项目时请更新该值并重连。
-4. 在 \`/mcp\` 中确认已连接，宿主可能把服务显示为 \`redline_redline\`。若未加载，请重新打开工作区。旧版宿主若不支持配置变量，建议升级后重试。
+3. 在 Antigravity 启用 Redline，打开前端项目并保持原开发服务运行。对话中说「打开 Redline」，点击返回的链接即可进入。宿主如未传入正确项目目录，请改用整合安装包，选择该项目安装。不要同时启用两套配置。
 
 ## 开始圈改
 
-先照常启动前端开发服务。在同一个项目根目录另开终端执行以下一条命令。前两条分别适用于项目安装和当前用户安装，最后一条展示如何指定目标。
-
-\`\`\`sh
-node .agents/plugins/redline/scripts/index.js
-node "$HOME/.gemini/config/plugins/redline/scripts/index.js"
-node .agents/plugins/redline/scripts/index.js --target http://localhost:5173
-\`\`\`
-
-打开终端显示的 Preview 地址，等待连接绿灯亮起。按 **Alt+T** 拍下修改前的画面，按 **Alt+R** 画圈、拉箭头、贴便签并发送。Mac 上按 Option 代替 Alt。保持页面可见，试试把下面这句话发给 Agent。
+等待连接绿灯亮起。按 **Alt+T** 拍下修改前的画面，按 **Alt+R** 画圈、拉箭头、贴便签并发送。Mac 上按 Option 代替 Alt。保持页面可见，试试把下面这句话发给 Agent。
 
 > 请处理刚才的红笔批注，核对源码位置，修改后拍帧并与原始画面对比。确认结果再标记为已解决。
 
-支持 MCP Apps 的宿主能在对话中展示快照和红笔截图。CLI 以文本形式显示结果，可在预览页按 Alt+T 对比。也可直接打开 \`mcp-app/index.html\`，选择本地 PNG 并拖动分界线。按 Ctrl+C 停止代理。
+支持 MCP Apps 的宿主能在对话中展示快照和红笔截图。CLI 以文本形式显示结果，可在预览页按 Alt+T 对比。也可直接打开 \`mcp-app/index.html\`，选择本地 PNG 并拖动分界线。关闭插件的 MCP 连接时会释放它启动的代理。
 
 ## 数据与权限
 

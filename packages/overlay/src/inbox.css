@@ -1,0 +1,139 @@
+.inbox {
+  --line: #ffffff17; --dim: #aaadb9; --signal: #ff756c;
+  position: absolute; inset: 0; z-index: 4; pointer-events: auto;
+  display: grid; place-items: center; padding: clamp(8px,3.5vmin,40px);
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  background: #08090d93; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #f5f6fa; font-variant-numeric: tabular-nums; overflow: hidden; overscroll-behavior: contain;
+}
+.inbox-panel {
+  display: grid; width: min(100%,990px); height: min(100%,692px);
+  grid-template-columns: clamp(320px,37%,378px) minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr);
+  border: 1px solid #ffffff26; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(145deg,#ffffff06,transparent 48%),#15171d;
+  box-shadow: 0 24px 90px #0009,0 4px 18px #0004,inset 0 1px #ffffff0a;
+  animation: appear .2s ease-out;
+}
+.inbox button,.inbox select,.inbox input {
+  height: 34px; font: inherit; font-size: 12px; color: inherit; border-radius: 9px;
+  background: transparent; border: 1px solid var(--line); padding: 0 10px; width: auto; min-width: 0;
+}
+.inbox button { gap: 6px; border-color: transparent; white-space: nowrap }
+.inbox button:active:not(:disabled) { transform: none }
+.inbox button:focus-visible,.inbox input:focus,.inbox select:focus-visible {
+  outline: 2px solid var(--signal); outline-offset: -2px;
+}
+.inbox select { background-color: #202228; cursor: pointer; flex: none }
+.inbox select:hover { border-color: #fff4 }
+.inbox svg { width: 16px; height: 16px }
+.inbox code { font: 12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace }
+.inbox-bar,.inbox-bar strong,.inbox-export,.inbox-status,.inbox-filters,.inbox-meta,.inbox-meta label,.inbox-caption,.inbox-actions {
+  display: flex; align-items: center; gap: 8px;
+}
+.inbox-bar { grid-column: 1/-1; padding: 14px 16px 14px 22px; border-bottom: 1px solid var(--line) }
+.inbox-bar strong { font-size: 16px; letter-spacing: -.25px; white-space: nowrap }
+.inbox-bar strong svg { color: var(--signal); width: 21px; height: 21px }
+.inbox-export { margin-left: auto; color: var(--dim); font-size: 12px }
+.inbox-export span { margin-right: 4px }
+.inbox-export button,#inbox-retry,#inbox-compare { border-color: var(--line); color: #ecedf2 }
+#inbox-close,#inbox-back { width: 34px; padding: 0; color: var(--dim); flex: none }
+#inbox-close svg,#inbox-back svg { width: 19px; height: 19px }
+#inbox-back { display: none }
+.inbox-browser {
+  display: grid; grid-template-rows: auto auto minmax(0,1fr); padding-top: 16px;
+  background: #07080c3b; border-right: 1px solid var(--line);
+}
+.inbox-filters { padding: 0 14px }
+.inbox-filters label { position: relative; min-width: 0; flex: 1 }
+.inbox-filters svg { position: absolute; top: 9px; left: 10px; color: var(--dim); pointer-events: none }
+#inbox-search { width: 100%; background: #0003; padding-left: 32px; user-select: text }
+#inbox-search::placeholder { color: #9d9fad }
+.inbox-status { gap: 3px; margin: 12px 14px 8px; padding: 3px; background: #07080c85; border-radius: 10px }
+.inbox-status button { font-size: 12px; height: 30px; border-radius: 8px; color: var(--dim); flex: 1; padding: 0 4px }
+.inbox-status [aria-pressed=true] { background: #34363e; box-shadow: inset 0 1px #ffffff14,0 1px 4px #0005; color: #fff }
+.inbox-status span { font-size: 11px; opacity: .8 }
+.inbox-list,.inbox-scroll {
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffffff26 transparent;
+}
+.inbox-list { padding: 3px 10px 12px }
+.inbox .inbox-item {
+  display: grid; grid-template-columns: 70px minmax(0,1fr); gap: 12px; text-align: left;
+  padding: 11px 10px; width: 100%; height: auto; border-radius: 12px; margin-bottom: 3px;
+}
+.inbox-item[aria-pressed=true],.inbox-item[aria-pressed=true]:hover:not(:disabled) { border-color: #ff736b54; background: #ff5d5113 }
+.inbox-thumb,.inbox-image {
+  display: grid; place-items: center; overflow: hidden; border-radius: 8px; color: var(--dim);
+  background: radial-gradient(#ffffff10 .8px,transparent .9px) 0 0/12px 12px,#0b0c11; border: 1px solid var(--line);
+}
+.inbox-thumb { height: 60px }
+.inbox-thumb img { width: 100%; height: 58px; object-fit: cover }
+.inbox-desc { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px }
+.inbox-desc strong,.inbox-desc code,.inbox-caption code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.inbox-desc strong { font-size: 13px; font-weight: 550 }
+.inbox-desc code,.inbox-caption,.inbox-caption code,.inbox-id { font-size: 11px; color: var(--dim) }
+.inbox-desc span { display: flex; gap: 10px; font-size: 11px }
+.inbox-desc small { color: var(--dim); font-size: inherit }
+.inbox-item[data-priority=high] small { color: #ff847c; font-weight: 600 }
+.inbox .pending,.inbox .resolved { font-weight: 500; color: #f6c685 }
+.inbox .resolved { color: #72dfae }
+.inbox .pending::before,.inbox .resolved::before {
+  content: ''; display: inline-block; margin: 0 5px 2px 0; width: 5px; height: 5px;
+  border-radius: 50%; background: currentColor;
+}
+.inbox-empty { display: grid; gap: 10px; align-content: center; justify-items: center; padding: 18px; color: var(--dim); text-align: center }
+.inbox-empty svg { width: 40px; height: 40px; stroke-width: 1.25; color: #787c8c }
+.inbox-empty strong { color: #f7f8fc; font-size: 15px }
+.inbox-detail { display: grid; grid-template-rows: minmax(0,1fr) auto; min-width: 0; min-height: 0 }
+.inbox-scroll { padding: 20px 24px; overflow-wrap: anywhere }
+.inbox-scroll :is(code,.inbox-note,.inbox-resolution div,.inbox-targets span) { user-select: text }
+.inbox-meta { font-size: 12px; gap: 12px; color: var(--dim); flex-wrap: wrap }
+.inbox-meta label { margin-left: auto }
+#inbox-priority { color: #fafafd; height: 30px }
+.inbox-note { font-size: 17px; line-height: 1.6; font-weight: 550; white-space: pre-wrap; margin: 13px 0 16px }
+.inbox-image { border-radius: 12px; height: clamp(114px,26vh,232px); padding: 9px; grid-template: minmax(0,1fr) / minmax(0,1fr) }
+.inbox-image img { width: 100%; height: 100%; object-fit: contain }
+.inbox-caption { justify-content: space-between; margin: 7px 0 18px }
+.inbox-caption span { flex: none }
+.inbox-resolution { color: #dceae4; background: #62ffb609; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px }
+.inbox-resolution b { color: #78dfae }
+.inbox-resolution div { margin-top: 5px; white-space: pre-wrap }
+.inbox-resolution code { color: #a8c3b4 }
+.inbox-targets { color: var(--dim); font-size: 12px }
+.inbox-targets div { padding: 14px 0; border-top: 1px solid var(--line) }
+.inbox-targets code:not(:empty),.inbox-resolution code:not(:empty) { display: block; margin-top: 5px }
+.inbox-targets code:first-of-type { color: #ffaaa4 }
+.inbox-targets code:last-child { color: #dce0ed }
+.inbox-id { display: block; padding-top: 12px; border-top: 1px solid var(--line) }
+.inbox-actions { border-top: 1px solid var(--line); justify-content: flex-end; padding: 15px 22px }
+.inbox-actions button { height: 38px; padding: 0 14px; font-size: 13px }
+#inbox-copy { background: #df392f; color: #fff; font-weight: 600 }
+#inbox-copy:hover { background: #f3473d }
+@media (max-width: 680px) {
+  .inbox { padding: max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)) }
+  .inbox-panel { grid-template-columns: minmax(0,1fr); border-radius: 16px; height: 100% }
+  .inbox-bar { padding: 10px; gap: 4px }
+  .inbox-bar strong { font-size: 14px; gap: 6px }
+  .inbox-export { gap: 4px }
+  .inbox-export span,.inbox-export svg { display: none }
+  .inbox-export button { padding: 0 8px }
+  .inbox-browser { border: 0; padding-top: 12px; grid-area: 2/1 }
+  .inbox.reading .inbox-browser,.inbox:not(.reading) .inbox-detail,.inbox.reading .inbox-bar strong svg { display: none }
+  .inbox.reading #inbox-back { display: inline-flex }
+  .inbox:not(.reading) .inbox-empty:not([hidden]) { grid-area: 2/1; align-self: center; margin-top: 100px }
+  .inbox-scroll { padding: 12px 14px }
+  .inbox-meta { font-size: 11px; gap: 7px }
+  .inbox-note { font-size: 15px; margin: 10px 0 12px }
+  .inbox-actions { padding: 10px }
+  .inbox-actions button { flex: 1; height: 42px; padding: 0 6px }
+  .inbox .inbox-item { padding: 11px 8px }
+}
+@media (max-height: 480px) {
+  .inbox { padding: 4px }
+  .inbox-panel { border-radius: 12px }
+  .inbox-actions,.inbox-bar { padding: 5px 10px }
+  .inbox-browser { padding-top: 8px }
+  .inbox-status { margin: 6px 14px }
+  .inbox-empty svg { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .inbox-panel,#regression { animation: none } }

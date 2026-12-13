@@ -44,6 +44,9 @@ importers:
       '@redline/overlay':
         specifier: workspace:*
         version: link:../overlay
+      '@redline/playground':
+        specifier: workspace:*
+        version: link:../../playground
       '@redline/protocol':
         specifier: workspace:*
         version: link:../protocol

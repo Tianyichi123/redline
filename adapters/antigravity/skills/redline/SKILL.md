@@ -1,9 +1,11 @@
 ---
 name: redline
-description: Use Redline MCP to translate a red-pen note into a precise frontend edit, review the resulting visual frames and acknowledge the verified annotation. Use for Redline or frontend visual changes in a connected workspace.
+description: 打开 Redline 预览或处理红笔反馈。Use Redline MCP to translate a red-pen note into a precise frontend edit, review the resulting visual frames and acknowledge the verified annotation. Use for Redline or frontend visual changes in a connected workspace.
 ---
 
 # Review a red-pen request
+
+用户说「打开 Redline」时，直接调用 `open_redline({})`。开发服务使用自定义端口时可传入本机的 `target`。检查返回的项目、目标和 `frontend_ready`，给出可点击的 `preview_url`。如果前端还没启动，先确认项目的开发命令和用户意图。若工具缺失，提示使用整合版安装插件或现有预览。仅请求打开时到此结束，不修改文件。用户要求处理反馈时，按优先级从高到低读取并验证。
 
 Use the tools of this plugin's configured Redline MCP server. The host may prefix tool names. Confirm the server and preview refer to the project you are editing.
 

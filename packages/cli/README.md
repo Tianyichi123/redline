@@ -2,10 +2,12 @@
 
 Draw a correction on your local web preview. Review the resulting code and screenshots on a timeline, and keep a backup before every restore.
 
+For a one-time plugin install, run `redline setup --root /path/to/app` and restart the detected hosts. Ask the agent to “Open Redline”. `redline doctor` checks the connection and `redline demo` opens an isolated sample. Use Alt+Q for the inbox, priority, clipboard and export actions.
+
 With Node.js 22.14+ and the release tarball, open a terminal in the app you want to review. Start the app's development server, then run the following in a second terminal.
 
 ```sh
-npm install --no-save --package-lock=false /path/to/redline-cli-0.1.0.tgz
+npm install --no-save --package-lock=false /path/to/redline-cli-0.2.0.tgz
 npx redline --target http://localhost:5173
 ```
 

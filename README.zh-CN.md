@@ -2,8 +2,8 @@
   <h1><img src="docs/mark.svg" width="360" alt="Redline"></h1>
   <p><strong>视觉时光机 · 红笔圈改代码</strong></p>
   <p>界面哪里不对，直接圈出来。让 AI 顺着红笔找到该改的那行代码，改坏了，就从视觉时光机回到上一帧。</p>
-  <p><img src="docs/badges.svg" width="426" alt="v0.1.0 · Node 22.14+ · MCP · 本地优先"></p>
-  <p><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速上手">快速上手</a> · <a href="#接入编辑器">接入编辑器</a> · <a href="PROGRESS.md">API 参考</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.1.0">下载 v0.1.0</a> · <a href="docs/install.zh-CN.md">中文安装教程</a></p>
+  <p><img src="docs/badges.svg" width="426" alt="v0.2.0 · Node 22.14+ · MCP · 本地优先"></p>
+  <p><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速上手">快速上手</a> · <a href="#接入编辑器">接入编辑器</a> · <a href="PROGRESS.md">API 参考</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.2.0">下载 v0.2.0</a> · <a href="docs/install.zh-CN.md">中文安装教程</a></p>
 </div>
 
 <!-- 首屏演示位。按下方说明重录后替换 docs/demo.gif 即可。 -->
@@ -29,6 +29,16 @@
 
 ## 快速上手
 
+**日常使用只需说「打开 Redline」。** 第一次使用请安装 [Node.js 22.14+](https://nodejs.org/) 并解压 [三端整合包](https://github.com/Tianyichi123/redline/releases/download/v0.2.0/Redline-0.2.0.zip)。
+
+1. 双击 Mac 的「安装 Redline.command」或 Windows 的「Install Redline.cmd」。选择前端项目，核对识别出的宿主，输入 **y** 确认。
+2. 重新打开编辑器和该项目，照常启动前端开发服务。在对话中说「打开 Redline」。插件会启动或复用预览并返回链接。
+3. 用 **Alt+R** 圈改，**Alt+Q** 查看批注、分优先级或复制给 AI。请 Agent 处理批注并拍帧验证。按 **Alt+T** 选择「一键对比」检查回归。Mac 用 Option 代替 Alt。
+
+想先试用可以双击「演示 Redline.command」或「Demo Redline.cmd」。[完整安装说明](docs/install.zh-CN.md)包含单端安装和排错。已装整合版可跳过后面的手动配置。
+
+### 从源码运行或单独使用 CLI
+
 **30 秒试一遍。** 使用 Node.js 22.14+ 和 pnpm 11.25.0，已有源码时跳过前两行，在 Redline 目录执行安装与演示命令。
 
 ```sh
@@ -40,10 +50,10 @@ pnpm dev:demo
 
 Vite 和代理会一起启动并打开预览。**Alt+R** 开红笔，**Shift+D** 在两种按钮样式间切换，**Alt+T** 对比前后帧。Mac 键盘上的 Alt 对应 Option。示例还保留了窄屏下副标题溢出和导航按钮基线错位，方便继续圈改。按 `Ctrl+C` 结束演示时会移除临时工程和时间轴。希望保留记录时，在源码目录用 `pnpm dev:playground` 启动。
 
-**接入自己的项目。** 照常启动前端开发服务，在应用根目录另开终端，安装 [GitHub Release](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0) 中的 CLI。
+**接入自己的项目。** 照常启动前端开发服务，在应用根目录另开终端，安装 [GitHub Release](https://github.com/Tianyichi123/redline/releases/tag/v0.2.0) 中的 CLI。
 
 ```sh
-npm install --no-save --package-lock=false https://github.com/Tianyichi123/redline/releases/download/v0.1.0/redline-cli-0.1.0.tgz
+npm install --no-save --package-lock=false https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-cli-0.2.0.tgz
 npx redline
 ```
 
@@ -57,11 +67,9 @@ npx redline start --target http://localhost:5173 --port 4399 --no-open
 
 打开终端打印的 **Preview** 地址。代理只监听 `127.0.0.1`，默认从 `4399` 开始找空闲端口。省略目标地址时依次探测 `5173 → 3000 → 3001 → 4321 → 8080 → 8000`。同时开发多个项目时建议指定目标。`--target` 接受不含路径的 HTTP(S) 源地址，具体路由如 `/pricing` 在代理地址后追加。开发服务还没启动时，引导页会自动重试。
 
-四个 GitHub 发行版分别提供中文主版与三端安装包。
-
-[中文主版](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0) · [Codex](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-codex) · [DSH](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-dsh) · [Antigravity](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-antigravity)
-
 ## 接入编辑器
+
+下面的旧式配置适合需要独立管理代理的工作流。它只提供五个基础工具。要从对话打开预览，请选择上面的整合版。
 
 在启动代理的同一项目目录中执行命令，也可用 `--root /绝对路径/应用目录` 明确指定。**启用 Agent 前先核对项目根目录。** 源码查找、数据保存和回滚都以它为准。初始化会记录 Node、CLI 入口和项目的绝对路径。请保留稳定的 CLI 安装位置，后续更新依赖可能移除临时安装的包。
 

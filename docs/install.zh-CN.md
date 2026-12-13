@@ -1,102 +1,60 @@
-# Redline v0.1.0 中文安装教程
+# Redline 0.2.0 中文安装教程
 
-Redline 给本地开发页面加上红笔和视觉时光机。在浏览器标出界面问题后，编码助手可以通过 MCP 读取批注、截图和候选源码。改完后可对比快照，必要时恢复文件。
+**[下载三端整合包](https://github.com/Tianyichi123/redline/releases/download/v0.2.0/Redline-0.2.0.zip)** · [全部安装包与校验值](https://github.com/Tianyichi123/redline/releases/tag/v0.2.0) · [0.1 旧版教程](install-v0.1.zh-CN.md)
 
-## 选择版本
+![Redline 实录](demo.gif)
 
-| 你想在哪里用 | 下载 | 安装步骤 |
-| --- | --- | --- |
-| 试用演示，或在浏览器独立使用 | [中文主版](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0) | [独立运行](#独立运行) |
-| 在 Codex 里读取红笔批注 | [Codex 插件版](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-codex) | [Codex](#codex) |
-| 从 DSH 侧栏直接预览和圈改 | [DSH 插件版](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-dsh) | [DSH](#dsh) |
-| 在 Antigravity 对话中查看对比卡片 | [Antigravity 插件版](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0-antigravity) | [Antigravity](#antigravity) |
+只装一次。电脑需有 [Node.js 22.14 或更新版本](https://nodejs.org/)。请先解压。如果只想看效果，直接打开「演示 Redline.command」或「Demo Redline.cmd」，点击页面左下的按钮，按 Alt+T 选「一键对比」。演示用临时项目，不会配置编辑器。
 
-四个版本都需要 **Node.js 22.14 或更新版本**。从源码运行演示还需要 **pnpm 11.25.0**。以下命令里的示例路径请换成实际路径。macOS 上用 **Option** 代替 **Alt**。
+## 给自己的项目装插件
 
-![Redline 八秒演示](demo.gif)
+1. 先启动过一次你要用的 Codex、DSH 或 Antigravity，让它建立配置目录。退出正在改写配置的宿主。
+2. Mac 双击 **安装 Redline.command**，Windows 双击 **Install Redline.cmd**。选择要圈改的前端项目文件夹。确认项目名和检测到的宿主，输入 **y** 后回车。只需装这一个包。
+3. 重新打开编辑器和该项目，照常运行前端开发服务。在对话里说 **打开 Redline**，按宿主提示允许本地工具运行，打开返回的预览链接。
 
-## 独立运行
+安装程序将本地服务复制到用户目录下的 `.redline-plugin/0.2.0/`。安装完成后可以移走下载包。普通使用时无需另开终端启动代理。打开预览时若项目目录或目标地址不对，请先关闭该会话并检查配置。
 
-### 先体验演示
+## 第一次使用
 
-下载 [中文源码 ZIP](https://github.com/Tianyichi123/redline/releases/download/v0.1.0/redline-0.1.0-zh-CN.zip)，解压，进入其中的 `redline` 目录再运行：
-
-```sh
-pnpm install --frozen-lockfile
-pnpm dev:demo
-```
-
-浏览器会打开示例。按 **Alt+R** 圈住 Pro 卡片的「立即开始」，加箭头或便签，点击发送。退出红笔后按 **Shift+D** 切换示例按钮的样式。等待前后两帧生成，按 **Alt+T** 选择两帧，拖动分界线。按 **Ctrl+C** 停止演示并清理临时记录。
-
-### 接到自己的项目
-
-先照常启动项目的前端开发服务。另开终端，进入项目根目录，安装官方发行包中的 CLI 并启动代理：
-
-```sh
-npm install --no-save --package-lock=false https://github.com/Tianyichi123/redline/releases/download/v0.1.0/redline-cli-0.1.0.tgz
-npx redline --target http://localhost:5173
-```
-
-将 `5173` 换成前端服务端口，也可省略 `--target` 让 Redline 自动探测。打开终端输出的 **Preview** 地址，通常是 `http://127.0.0.1:4399/`。端口被占用时从该端口向上查找。npm 上无作用域的 `redline` 是另一个项目，请先安装上方的 `@redline/cli` 发行包。
-
-## Codex
-
-1. 全局安装同一份 CLI，使 Codex 可以从 PATH 找到 `redline`。在终端检查版本。
-   ```sh
-   npm install --global https://github.com/Tianyichi123/redline/releases/download/v0.1.0/redline-cli-0.1.0.tgz
-   redline --version
-   ```
-2. 下载 [Codex 插件 ZIP](https://github.com/Tianyichi123/redline/releases/download/v0.1.0-codex/redline-codex-0.1.0.zip)，解压并保留目录。从同时包含 `.agents/` 和 `plugins/` 的解压目录运行：
-   ```sh
-   codex plugin marketplace add .
-   codex plugin add redline-codex@redline
-   codex plugin list
-   ```
-3. 在 **前端项目根目录** 启动前端服务和 `redline`，从同一个项目打开 Codex。进入代理预览，按 **Alt+R** 添加并发送一条批注。请 Codex「读取刚才的 Redline 批注，核对源码，改完拍帧」。用 `/mcp` 检查 MCP 服务状态。
-
-如果 Codex 桌面版无法找到 PATH 中的 `redline`，可关闭插件的 MCP，改用绝对路径配置。在项目根目录运行 `redline init --host codex --dry-run`。核对项目根目录后，去掉 `--dry-run` 再执行，重启 Codex。已有手动配置时请检查并避免同时启用重复服务。
-
-## DSH
-
-1. 下载 [DSH 插件 TGZ](https://github.com/Tianyichi123/redline/releases/download/v0.1.0-dsh/redline-dsh-0.1.0.tgz)，解压到长期保留的位置。解压后的 `package/runtime/index.js` 是内置 CLI。
-2. 在 **前端项目根目录** 启动原有开发服务，在同一目录的另一个终端启动 Redline。
-   ```sh
-   node "/绝对路径/package/runtime/index.js" --no-open
-   ```
-3. 退出准备接入的 DSH 实例，在项目根目录预览配置。若代理实际使用的端口不是 4399，请附上对应的 `--port`。
-   ```sh
-   node "/绝对路径/package/runtime/index.js" init --host dsh --dry-run
-   ```
-4. 确认预览中的项目和 DSH 配置目录后，去掉 `--dry-run` 再执行。启动 DSH，在右侧栏「新建标签页」选择 **Redline**。如果 DSH profile 尚未初始化，用「插件 → 添加插件」加载命令输出的 `redline-bundle` 目录。
-5. 点击侧栏预览再按 **Alt+R** 开始圈改。成功的本地编辑会请求拍帧，按 **Alt+T** 查看。如果宿主页面不允许嵌入，可在浏览器打开终端输出的预览地址。
-
-[DSH 侧栏运行截图](dsh-preview.png)
-
-## Antigravity
-
-1. 下载 [Antigravity 插件 ZIP](https://github.com/Tianyichi123/redline/releases/download/v0.1.0-antigravity/redline-antigravity-0.1.0.zip)。解压后，把整个 `redline/` 放到 **项目的** `.agents/plugins/` 下。若希望按用户安装，可在解压目录执行 `agy plugin install ./redline`。任选一种方式。
-2. 在 Antigravity 的 **Customizations** 中启用 Redline。CLI 中可从 `/plugin` 启用。按提示填写 `REDLINE_PROJECT_ROOT`，使用要修改的前端项目**绝对路径**。确认宿主 PATH 可以运行 `node`。
-3. 从前端项目启动开发服务。另开终端，在项目根目录选用与安装方式对应的一条命令启动代理：
-   ```sh
-   # 项目安装
-   node .agents/plugins/redline/scripts/index.js
-
-   # 用户安装的默认位置
-   node "$HOME/.gemini/config/plugins/redline/scripts/index.js"
-   ```
-4. 打开代理预览，按 **Alt+R** 圈改并发送。在 Antigravity 中用 `/mcp` 检查服务已连接，再请 Agent 查看最新批注或对比最近两帧。支持 MCP Apps 的宿主会展示对比卡片，也可按 **Alt+T** 在预览页对比。
-
-[Antigravity 对比卡片截图](frame-review.png)
-
-## 安装后怎么确认能用
-
-| 现象 | 操作 |
+| 你想做什么 | 操作 |
 | --- | --- |
-| 页面没有 Redline 胶囊 | 打开 CLI 打印的 **Preview** 地址，避免打开原前端端口。如果预览提示等待服务，核对原开发服务已运行及目标端口正确。 |
-| 助手查不到刚发送的批注 | 核对插件的项目根目录与启动代理的目录一致。先检查预览页的连接绿灯，再检查宿主 MCP，最后发送一条带可辨认便签的新批注。 |
-| 快照里只有代码 | 保持预览标签页可见、连接正常，在同一视口重新拍帧。 |
-| 配置预览发现同名条目 | 停在预览步骤，检查已有配置的项目路径和启动命令后再处理，避免同一工作区启动两个 Redline MCP 实例。 |
+| 告诉 AI 哪里要改 | **Alt+R** 圈出目标，拉箭头、写便签，点击发送。回到对话说「按优先级处理刚才的红笔批注，改完拍帧验证」。 |
+| 检查、整理或转交 | **Alt+Q** 搜索批注、调整优先级，复制给 AI，或导出筛选后的 Markdown 和 JSON。 |
+| 对比和恢复 | **Alt+T** 选择智能对比，打开详情查看回归提示。恢复前会自动备份当前工作区。 |
 
-每个发行页都附有 `SHA256SUMS.txt`，可以在下载目录用 macOS 的 `shasum -a 256 -c SHA256SUMS.txt` 或 Linux 的 `sha256sum -c SHA256SUMS.txt` 校验。请将校验清单列出的附件下载到同一目录。
+Mac 用 Option 代替 Alt。若前端使用其它端口，可说「打开 Redline，开发地址是 http://localhost:4173」。请保持预览页可见以截取画面。关闭 MCP 会话后，它启动的代理随之退出。关闭演示请在启动窗口按 Ctrl+C。
 
-批注、截图和回滚备份存入项目的 `.redline/`。启用 MCP 时只接入可信宿主。回滚会替换目标项目中的文件，执行前请核对项目根路径和目标帧。
+## 需要手动指定时
+
+以下命令在解压后的 Redline 目录执行。Linux 也可直接使用。将示例路径替换为项目的绝对路径。指定单端时可选 codex、antigravity 或 dsh。
+
+```sh
+node runtime/index.js setup --host codex --root "/path/to/project" --dry-run
+node runtime/index.js setup --host codex --root "/path/to/project"
+node runtime/index.js doctor --root "/path/to/project"
+```
+
+配置与项目绑定。旧版或其它项目已有不同配置时，安装程序会保留原文件并报告冲突。请先备份并检查对应宿主中的 Redline 配置。若不想改配置，可直接运行 `node runtime/index.js --root "/path/to/project"`，再用「复制给 AI」转交反馈。单独的原生插件包和整合包选一种。
+
+只连接可信项目。项目的批注、截图和快照位于 `.redline/`。发送会先写入本地队列，AI 宿主调用工具时可以将截图、页面文本与源码路径传给模型。请先检查敏感信息，回滚前核对项目与帧。
+
+## 单独安装一个宿主
+
+选择下面的一种方式即可。直接从仓库安装 Codex 插件需要支持 Git 市场的 Codex CLI。首次使用通过 npx 获取指定版本的 CLI，之后可以直接让 Agent 打开预览。
+
+```sh
+codex plugin marketplace add Tianyichi123/redline@v0.2.0 && codex plugin add redline-codex@redline
+```
+
+| 宿主 | 单端包及使用方法 |
+| --- | --- |
+| Codex | [解压插件市场](https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-codex-0.2.0.zip)，在该目录执行 `codex plugin marketplace add . && codex plugin add redline-codex@redline`。含本地运行时。[详细步骤](../plugins/redline-codex/README.md) |
+| Antigravity | [解压插件](https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-antigravity-0.2.0.zip)，在解压目录执行 `agy plugin install ./redline`，在宿主中启用。若宿主使用非项目工作目录，改用整合包选择项目。 |
+| DeepSeek Harness | [下载 DSH 包](https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-dsh-0.2.0.tgz)，解压后用 `node /path/to/package/runtime/index.js setup --host dsh --root "/path/to/project"`。重启后请求打开 Redline，并在右侧栏选择 Redline。[详细步骤](../scripts/release/dsh/README.md) |
+
+## 找不到插件或预览
+
+- **没有检测到宿主**。先运行目标宿主一次，或用上面的命令指定单端。DSH 的 profile 需要先完成初始化。
+- **代理在线，前端未就绪**。确认开发服务地址。多个开发服务同时运行时，把正确地址告诉 Agent。DSH 侧栏可以填写返回的实际端口。
+- **配置冲突**。自动安装会跳过冲突的宿主，继续安装可用的宿主。显式指定 `--host all` 遇到冲突时整次安装停止。先查看 `doctor` 报告。Codex 的本地接入位于 `~/.codex/config.toml` 的 `[mcp_servers.redline]` 和 `~/.agents/skills/redline/`，Antigravity 位于 `~/.gemini/config/plugins/redline/`，DSH 位于对应 profile 的 `redline-bundle/` 及其依赖项。升级或更换项目时先备份并仅移除原有 Redline 条目。自定义的 CODEX_HOME、DSH_PROFILE_DIR 或 DSH_HOME 会影响这些位置。
+- **如何停用**。原生插件用宿主插件管理页停用。整合版先移除上述接入，DSH 同时移除对应的本地链接和包引用。确定没有宿主使用后可删除 `~/.redline-plugin/0.2.0/`。历史和恢复备份保留在项目里。

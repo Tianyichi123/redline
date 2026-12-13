@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.2.0](https://github.com/Tianyichi123/redline/releases/tag/v0.2.0) · 2026-12-13
+
+- Pick a project once. Launch a local preview from Codex, DSH or Antigravity with the new plugin tool `open_redline`. The original five-tool API remains available.
+- Try the bundled demo, run a connection check or open the interactive setup wizard.
+- Search, prioritize, copy and export red-pen notes from Alt+Q. Compare compatible frames and jump from a regression alert to a highlighted element.
+
 ## [v0.1.0](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0) · 2026-12-13
 
 Redline’s first release brings visual feedback and reversible edits to local web projects. Start the [demo](README.md#quick-start) or watch the [eight-second walkthrough](docs/demo.gif).

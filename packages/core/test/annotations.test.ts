@@ -68,6 +68,55 @@ describe('local annotations', () => {
     } finally { for (const ws of peers) ws.terminate() }
   })
 
+  it('returns verified crops only for known annotations and same-origin reads', async () => {
+    const { url, dir } = await fixture()
+    const request = annotation()
+    const { id, cropFile } = AnnotationRecordSchema.parse(await (await post(url, request)).json())
+    const image = url + '/' + id + '/crop'
+    const res = await fetch(image)
+    expect(res.headers.get('content-type')).toBe('image/png')
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    expect(Buffer.from(await res.arrayBuffer())).toEqual(await readFile(join(dir, cropFile)))
+    expect((await fetch(image, { headers: { origin: 'https://example.org' } })).status).toBe(403)
+    expect((await fetch(image + '?raw=1')).status).toBe(400)
+    expect((await post(image, {})).status).toBe(405)
+    expect((await fetch(url + '/bad/crop')).status).toBe(400)
+    expect((await fetch(url + '/' + randomUUID() + '/crop')).status).toBe(404)
+  })
+
+  it('persists priority, announces actual changes and ranks the pending queue without losing resolutions', async () => {
+    const { url, root, proxy } = await fixture()
+    const create = async () => AnnotationRecordSchema.parse(await (await post(url, annotation())).json()).id
+    const high = await create(), normal = await create(), low = await create()
+    const update = (id: string, data: unknown) => fetch(url + '/' + id + '/priority', {
+      method: 'PATCH', body: JSON.stringify(data), headers: { 'content-type': 'application/json' },
+    })
+    expect((await update(high, { priority: 'urgent' })).status).toBe(400)
+    expect((await update(high, { priority: 'low', status: 'resolved' })).status).toBe(400)
+    expect((await update(randomUUID(), { priority: 'high' })).status).toBe(404)
+    const ws = new WebSocket(proxy.url.replace('http:', 'ws:') + '/__redline/ws')
+    try {
+      await once(ws, 'message')
+      const event = once(ws, 'message')
+      expect((await update(high, { priority: 'high' })).status).toBe(200)
+      expect(WsMessageSchema.parse(JSON.parse(String((await event)[0])))).toEqual({
+        type: 'annotation:priority', payload: { id: high, priority: 'high' },
+      })
+      const next = once(ws, 'message')
+      await update(high, { priority: 'high' })
+      await update(low, { priority: 'low' })
+      expect(JSON.parse(String((await next)[0])).payload.id).toBe(low)
+      const { Studio } = await import('../src/index.js')
+      const studio = new Studio(root)
+      expect((await studio.pending()).annotations.map(a => a.annotation_id)).toEqual([high, normal, low])
+      await studio.acknowledge({ annotation_id: high, summary: 'verified' })
+      const record = AnnotationRecordSchema.parse(await (await update(high, { priority: 'normal' })).json())
+      expect(record).toMatchObject({ status: 'resolved', priority: 'normal', resolution: { summary: 'verified' } })
+      expect((await studio.pending()).annotations.map(a => a.annotation_id)).toEqual([normal, low])
+      await studio.close()
+    } finally { ws.terminate() }
+  })
+
   it('serializes concurrent saves and adds a single local Git exclusion without changing repository status', async () => {
     const { root, url, dir } = await fixture()
     await git(root, 'init', '-q')

@@ -76,7 +76,12 @@ export type Stroke = z.infer<typeof StrokeSchema>
 
 export const MAX_PNG_PIXELS = 32_000_000
 export const MAX_DATA_URL = 24 * 1024 * 1024
+export const PrioritySchema = z.enum(['high', 'normal', 'low'])
+export type Priority = z.infer<typeof PrioritySchema>
+export const PriorityUpdateSchema = z.strictObject({ priority: PrioritySchema })
 const context = {
+  // Keep the absent field absent when hashing retries from older clients.
+  priority: z.optional(PrioritySchema),
   pageUrl: page, viewport: ViewportSchema, crop: CropSchema,
   capture: z.enum(['dom', 'fallback']),
   imageScale: z.optional(z.number().check(z.positive(), z.maximum(16))),
@@ -120,6 +125,7 @@ export const ApiErrorSchema = z.strictObject({ error: limited(256, 1) })
 // Keep M1 announcements small. Never broadcast PNGs, source code or full DOM trees.
 export const AnnotationPayloadSchema = z.strictObject({
   id, pageUrl: page, createdAt: timestamp, status: z.optional(status),
+  priority: z.optional(PrioritySchema),
   selector: z.optional(selector), comment: z.optional(limited(1000)), snapshotId: z.optional(id),
 })
 export type AnnotationPayload = z.infer<typeof AnnotationPayloadSchema>
@@ -135,6 +141,9 @@ export const WsMessageSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('pong'), timestamp: at }),
   z.strictObject({ type: z.literal('overlay:ready') }),
   z.strictObject({ type: z.literal('annotation:created'), payload: AnnotationPayloadSchema }),
+  z.strictObject({ type: z.literal('annotation:priority'), payload: z.strictObject({
+    id: z.uuidv4(), priority: PrioritySchema,
+  }) }),
   z.strictObject({ type: z.literal('annotation:resolved'), payload: z.strictObject({
     id, summary: limited(2000, 1), snapshotId: z.optional(z.uuidv4()),
   }) }),

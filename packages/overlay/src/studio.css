@@ -18,9 +18,19 @@ canvas.busy { cursor: wait }
 #preview { pointer-events: none }
 #pending, .resolved-ink { pointer-events: none }
 #pending { opacity: .6 }
-#history { width: 36px; height: 34px; margin-right: 2px; border-radius: 50% }
-#history::before { content: ''; width: 1px; height: 14px; background: #ffffff24; position: absolute; left: -3px }
-#dock.active #history { display: none }
+#inbox,#history { width: 36px; height: 34px; margin-right: 2px; border-radius: 50% }
+#inbox::before { content: ''; width: 1px; height: 14px; background: #ffffff24; position: absolute; left: -3px }
+#dock.active #inbox,#dock.active #history { display: none }
+#regression {
+  pointer-events: auto; z-index: 5; display: flex; align-items: center; gap: 8px;
+  max-width: calc(100% - 16px); right: max(8px,env(safe-area-inset-right)); top: max(8px,env(safe-area-inset-top));
+  padding: 7px 8px 7px 14px; border-radius: 16px; animation: appear .2s ease-out;
+}
+#regression > svg { color: #ffad65 }
+#regression button { width: 30px; height: 30px; border-radius: 9px; flex: none }
+#regression #regression-review { color: #ffd0a2; width: auto; background: #ffb76822; padding: 0 10px }
+#regression #regression-review:hover { background: #ffb76838 }
+#regression:not([hidden]) + output { top: 74px }
 output { z-index: 6 }
 output.done { animation: completed .6s ease-out }
 @keyframes completed { 0% { opacity: .15; transform: translate(-50%,-6px) scale(.94) } 50% { box-shadow: 0 0 24px #53e39b30 } }

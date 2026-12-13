@@ -32,6 +32,44 @@ const invoke = (...args: string[]) => promisify(execFile)(process.execPath, [cli
 })
 
 describe('redline init', () => {
+  it('installs a self-contained plugin for all detected hosts without a global command or permanent download path', async () => {
+    await put('project/index.html', '<body>App</body>')
+    await put(paths.codex, '# keep this')
+    await put(paths.dsh, '{}')
+    await put(paths.agy, '{}')
+    const args = ['setup', '--root', file('project')]
+    const before = await readdir(home, { recursive: true })
+    expect((await invoke(...args, '--dry-run')).stdout).toContain('--plugin')
+    expect(await readdir(home, { recursive: true })).toEqual(before)
+    expect((await invoke(...args)).stdout).toContain('打开 Redline')
+    const runtime = file('.redline-plugin/0.2.0/index.js')
+    const server = { command: process.execPath, args: [await realpath(runtime), '--plugin', '--root', await realpath(file('project'))] }
+    expect(parse(await get(paths.codex)).mcp_servers).toMatchObject({ redline: server })
+    expect(JSON.parse(await get(paths.agy)).mcpServers.redline).toEqual(server)
+    expect(await get('.dsh/profiles/desktop/redline-bundle/cordis.patch.yml')).toContain(JSON.stringify(server.args))
+    expect((await promisify(execFile)(process.execPath, [runtime, '--version'])).stdout.trim()).toBe('0.2.0')
+    expect((await invoke(...args)).stdout).toContain('无需重复配置')
+    expect((await promisify(execFile)(process.execPath, [runtime, 'doctor', '--json'], {
+      cwd: file('project'), env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH },
+    })).stdout.match(/"status": "matched"/g)).toHaveLength(3)
+  })
+
+  it('retains a different host installation and only offers compatible hosts in automatic setup', async () => {
+    await put('project/index.html', 'preview')
+    await put(paths.codex, '# codex')
+    await put(paths.dsh, '{}')
+    const existing = '.dsh/profiles/desktop/redline-bundle/package.json'
+    await put(existing, '{"version":"0.1.0"}')
+    const preview = await invoke('init', '--host', 'all', '--dry-run')
+    expect(preview.stdout).toContain('跳过 dsh')
+    expect(await get(paths.codex)).toBe('# codex')
+    const result = await invoke('setup', '--root', file('project'))
+    expect(result.stdout).toContain('跳过 dsh')
+    expect(await get(existing)).toBe('{"version":"0.1.0"}')
+    expect(await get(paths.dsh)).toBe('{}')
+    expect(await get(paths.codex)).toContain('--plugin')
+  })
+
   it('previews real launcher paths, without creating directories or disclosing existing config', async () => {
     await put(paths.codex, '# keep me\n[other]\ntoken = "DO-NOT-PRINT"')
     const original = await stat(file(paths.codex))

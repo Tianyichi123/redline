@@ -2,6 +2,7 @@ import type { SnapshotFrame } from '@redline/protocol'
 import { clamp } from '../geometry.js'
 import { snapshots } from './api.js'
 import { Comparison, comparison, imagePath } from './compare.js'
+import { comparisonPair } from './pairs.js'
 import css from './panel.css'
 
 type Actions = {
@@ -24,6 +25,9 @@ const markup = `
     <div class="tm-bar">
       <div class="tm-brand"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3.5 2"/></svg>时光机 <span></span></div>
       <span class="tm-guide">任选两帧对比 · ← → 切换</span>
+      <button data-do="review" title="对比当前帧与同一分支、页面及视口的上一张截图">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H4v14h4m8-14h4V5h-4m-9 7h10m-2-2 2 2-2 2"/></svg>一键对比
+      </button>
       <div class="tm-shoot">
         <input maxlength="160" aria-label="快照名称" placeholder="快照名称（选填）">
         <button data-do="capture"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>拍帧</button>
@@ -52,6 +56,8 @@ export class TimeMachinePanel {
   private compare: Comparison
   private frames: SnapshotFrame[] = []
   private selected: string[] = []
+  // null targets the active branch head. A manual selection cancels a pending review.
+  private reviewTarget: string | null | undefined
   private current: string | null = null
   private busy = false
   private version = 0
@@ -84,12 +90,25 @@ export class TimeMachinePanel {
   private get<T extends HTMLElement = HTMLElement>(key: string) { return this.el.querySelector<T>(key)! }
   get opened() { return !this.el.hidden }
 
-  open() {
+  private reveal() {
     if (this.opened) return
     this.el.hidden = false
     this.get('[data-do=close]').focus({ preventScroll: true })
     this.clock = window.setInterval(() => this.times(), 30_000)
+  }
+
+  open() {
+    if (this.opened) return
+    this.reveal()
     void this.refresh()
+  }
+
+  async review(id?: string): Promise<void> {
+    if (this.busy) return
+    this.reveal()
+    this.confirm.hidden = true
+    this.reviewTarget = id ?? null
+    await this.refresh()
   }
 
   close() {
@@ -97,6 +116,7 @@ export class TimeMachinePanel {
     window.clearInterval(this.clock)
     this.confirm.hidden = this.el.hidden = true
     this.selected = []
+    this.reviewTarget = undefined
     this.version++
     this.compare.show([], [])
     this.el.classList.remove('viewing')
@@ -108,6 +128,7 @@ export class TimeMachinePanel {
     if (e.isComposing || !this.opened || this.busy) return
     if (e.key === 'Escape') {
       if (!this.confirm.hidden) this.confirm.hidden = true
+      else if (this.compare.detailsOpen) this.compare.closeDetails()
       else if (this.selected.length) this.action('reset')
       else this.close()
     } else if (!this.confirm.hidden) return
@@ -127,12 +148,30 @@ export class TimeMachinePanel {
       if (version !== this.version) return
       this.frames = data.frames
       this.current = data.currentId
-      this.selected = this.selected.filter((id) => this.frames.some((item) => item.id === id))
+      if (this.reviewTarget !== undefined) {
+        const targetId = this.reviewTarget ?? this.current
+        const target = this.frames.find(frame => frame.id === targetId)
+        const pair = comparisonPair(data, this.reviewTarget ?? undefined)
+        this.reviewTarget = undefined
+        this.selected = pair ?? (target ? [target.id] : [])
+        if (!pair) {
+          if (!target) this.actions.message(targetId ? '找不到关联的快照。' : '请先拍下修改前的画面。', true)
+          else if (!target.visualCaptured) this.actions.message('该帧仅保存了代码，无法对比画面。', true)
+          else this.actions.message('此分支暂无同页面、同视口和滚动位置的早期截图。可手动再选一帧。')
+        }
+      } else {
+        this.selected = this.selected.filter((id) => this.frames.some((item) => item.id === id))
+      }
       this.render()
-    } catch { this.actions.message('读取快照失败，请检查代理连接与本地时间轴。', true) }
+    } catch {
+      if (version !== this.version) return
+      this.reviewTarget = undefined
+      this.actions.message('读取快照失败，请检查代理连接与本地时间轴。', true)
+    }
   }
 
   private step(delta: number) {
+    this.reviewTarget = undefined
     if (!this.frames.length) return
     const position = this.frames.findIndex((item) => item.id === (this.selected.at(-1) ?? this.current))
     const a = this.selected[0]
@@ -147,6 +186,8 @@ export class TimeMachinePanel {
 
   private action(action: string, id?: string) {
     if (!this.confirm.hidden && action !== 'confirm') { this.confirm.hidden = true; return }
+    this.reviewTarget = undefined
+    if (action === 'review') { void this.review(); return }
     if (action === 'close') return this.close()
     if (action === 'capture' || action === 'confirm') { void this.submit(action); return }
     if (action === 'restore') {

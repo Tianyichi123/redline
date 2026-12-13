@@ -1,21 +1,13 @@
-# Redline · DSH 中文插件 v0.1.0
+# Redline · DSH 插件 v0.2.0
 
-此发行包含 DSH 的原生 `dsh.bundle`、Cordis 服务、侧栏和 Redline CLI。需要 Node.js 22.14+ 及支持侧栏的 DSH 宿主。
+推荐从整合包双击「安装 Redline」，选择前端项目并确认。也可以解压本包，在前端项目目录中运行下面的命令，将路径换成解压后的位置。需要 Node.js 22.14+。
 
-1. 解压 `redline-dsh-0.1.0.tgz` 到长期保留的位置。以下示例用 `/绝对路径/package/runtime/index.js` 指向内置 CLI。
-2. 在待圈改的前端项目根目录启动原有开发服务，然后另开终端启动 Redline。
+```sh
+node /path/to/package/runtime/index.js setup --root "$PWD" --host dsh
+```
 
-   ```sh
-   node /绝对路径/package/runtime/index.js --no-open
-   ```
+重启 DSH，在对话中说「打开 Redline」。保持原前端开发服务运行。侧栏新建标签时选择 Redline，若端口被占用，填入工具返回的端口。按 Alt+R 圈改、Alt+Q 管理批注、Alt+T 对比。成功的写入操作可触发快照。
 
-3. 退出准备配置的 DSH 实例。在同一个前端项目根目录执行以下预览命令，核对项目路径与宿主配置目录。如果刚才代理使用了其它端口，在命令后加上对应的 `--port`。
+配置器使用本机绝对路径。也可以由 DSH 直接加载 npm bundle，此模式需要在正确的项目目录启动宿主，且 npx 首次会联网获取固定版本的 CLI。请选择一种方式。
 
-   ```sh
-   node /绝对路径/package/runtime/index.js init --host dsh --dry-run
-   ```
-
-4. 运行同一条命令并去掉 `--dry-run`。重启 DSH，在右侧栏的新建标签页中选择 **Redline**。尚无初始化 profile 时，在 DSH 的添加插件菜单选择命令打印的 `redline-bundle` 目录。
-5. 点一下预览，按 Alt+R 圈改，按 Alt+T 打开时光机。Agent 成功写入项目文件时，插件会请求拍帧。Mac 使用 Option 代替 Alt。
-
-[中文主版与操作手册](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0)
+[中文安装说明](https://github.com/Tianyichi123/redline/blob/main/docs/install.zh-CN.md)

@@ -15,7 +15,7 @@ The profile uses a fixed trusted project root and an absolute Node launcher. Use
 
 DSH reads `dsh.bundle.patch` in an npm package. The patch inserts the Cordis host entry and a local stdio MCP client. The `./client` export uses the host's React and sidebar services.
 
-For a local machine, run `npm pack --ignore-scripts` **in the generated redline-bundle directory**. Inspect the archive with `tar -tzf redline-dsh-0.1.0.tgz`. To load a copy on the same machine, unpack it to an empty directory and select its `package/` folder in **Plugins → Add plugin**. The generated patch contains local paths. Regenerate it on another machine. Keep it private.
+For a local machine, run `npm pack --ignore-scripts` **in the generated redline-bundle directory**. Inspect the archive with `tar -tzf redline-dsh-0.2.0.tgz`. To load a copy on the same machine, unpack it to an empty directory and select its `package/` folder in **Plugins → Add plugin**. The generated patch contains local paths. Regenerate it on another machine. Keep it private.
 
 The source template in `adapters/dsh` works from the built checkout with `redline` on PATH and the host launched in the intended root. The installer pins those paths for desktop use. The server can read visual evidence and restore files. Only enable it in a trusted profile.
 

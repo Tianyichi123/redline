@@ -49,7 +49,10 @@ export async function handleHttp(
   studio: StudioApi, overlay?: URL,
 ) {
   const path = req.url?.split('?')[0]
-  if (path === '/__redline/api/annotations') return annotations(req, res, false)
+  if (path === '/__redline/api/annotations' || (path?.startsWith('/__redline/api/annotations/')
+    && (path.endsWith('/crop') || path.endsWith('/priority')))) {
+    return annotations(req, res, false)
+  }
   if (path === '/__redline/api/locate') return annotations(req, res, true)
   if (path === '/__redline/mcp' || path === '/__redline/api/session'
     || path === '/__redline/api/annotations/ack' || path?.startsWith('/__redline/api/snapshots')) {

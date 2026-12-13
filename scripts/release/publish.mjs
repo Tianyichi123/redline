@@ -8,7 +8,7 @@ if (!directory || GITHUB_REPOSITORY !== 'Tianyichi123/redline' || !/^[a-f0-9]{40
   throw new Error('Publishing requires the Redline repository and a pinned GitHub Actions commit')
 }
 const root = resolve(import.meta.dirname, '../..')
-const editions = JSON.parse(await readFile(join(root, '.github/releases/v0.1.0.json'), 'utf8'))
+const editions = JSON.parse(await readFile(join(root, '.github/releases/v0.2.0.json'), 'utf8'))
 const run = (...args) => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
 const repo = ['--repo', GITHUB_REPOSITORY]
 const published = JSON.parse(run('release', 'list', ...repo, '--limit', '20', '--json', 'tagName,isDraft'))
@@ -34,5 +34,5 @@ for (const { tag, title, edition, assets } of editions) {
     const bytes = (await readFile(join(directory, edition, name))).length
     if (!artifact || artifact.size !== bytes || artifact.state !== 'uploaded') throw new Error('Incomplete upload: ' + name)
   }
-  process.stdout.write(run('release', 'edit', tag, ...repo, '--draft=false', '--latest=' + (edition === 'zh-cn')))
+  process.stdout.write(run('release', 'edit', tag, ...repo, '--draft=false', '--latest=' + (edition === 'unified')))
 }

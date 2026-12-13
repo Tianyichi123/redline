@@ -10,8 +10,10 @@ import { collectTargets, elementAt, fingerprint } from './locator.js'
 import { connect } from './socket.js'
 import { DraftScroll } from './scroll.js'
 import { Dock, mount, positionEditor } from './ui.js'
+import { Inbox } from './inbox.js'
 import { PendingInk } from './pending.js'
-import { sendVisual } from './timemachine/api.js'
+import { sendVisual, snapshots } from './timemachine/api.js'
+import { comparisonPair } from './timemachine/pairs.js'
 import { TimeMachinePanel } from './timemachine/panel.js'
 
 const lastBackup = 'redline:last-backup'
@@ -29,6 +31,15 @@ class RedlineStudio extends HTMLElement {
   private dock = new Dock(this.ui, () => this.toggle())
   private pending = new PendingInk(this.ui.pending)
   private scheduledRefresh = false
+  private inbox = new Inbox(this.ui.root, {
+    closed: () => {
+      this.ui.dock.hidden = false
+      this.dock.layout()
+      this.ui.inbox.focus({ preventScroll: true })
+    },
+    compare: (id) => this.review(id),
+    message: (text, warning) => this.message(text, warning),
+  })
   private panel = new TimeMachinePanel(this.ui.root, {
     closed: () => {
       this.ui.dock.hidden = false
@@ -46,6 +57,8 @@ class RedlineStudio extends HTMLElement {
   private editing: Editing | undefined
   private busy = false
   private timer = 0
+  private regressionTimer = 0
+  private regressionVersion = 0
   private scrollState = new DraftScroll()
   // Retry the original pixels and metadata even if the page has animated
   // since a lost response. Any change to the draft discards this cache.
@@ -55,6 +68,8 @@ class RedlineStudio extends HTMLElement {
     super()
     const { canvas, editor, textarea, cancel, send, button, root, dock } = this.ui
     this.ui.history.onclick = () => this.timeMachine()
+    this.ui.inbox.onclick = () => this.showInbox()
+    button('regression-close').onclick = () => this.hideRegression()
     for (const tool of tools) button(tool).onclick = () => {
       if (this.busy) return
       this.finishNote()
@@ -102,7 +117,7 @@ class RedlineStudio extends HTMLElement {
     connect(signal, (ready) => {
       led.classList.toggle('ready', ready)
       led.setAttribute('aria-label', ready ? '本地代理已连接' : '正在连接本地代理')
-      if (ready) { void this.pending.sync(); void this.panel.refresh() }
+      if (ready) { void this.pending.sync(); void this.panel.refresh(); void this.inbox.refresh() }
     }, (event) => this.receive(event))
     try {
       const id = sessionStorage.getItem(lastBackup)
@@ -141,6 +156,8 @@ class RedlineStudio extends HTMLElement {
       if (this.isConnected) return
       this.life?.abort()
       this.life = undefined
+      this.inbox.close()
+      this.hideRegression()
       this.panel.close()
       this.pending.paint(false)
       this.cancelStroke()
@@ -157,13 +174,44 @@ class RedlineStudio extends HTMLElement {
 
   private receive(event: WsMessage) {
     if (event.type === 'visual:request') void sendVisual(event.requestId, event.selectors)
-    if (event.type === 'snapshot:created') void this.panel.refresh()
+    if (event.type === 'snapshot:created') {
+      void this.panel.refresh()
+      if (event.visualCaptured && !document.hidden) void this.checkRegression(event.id)
+    }
     if (event.type === 'snapshot:restored') this.restored(event.backupId)
+    if (event.type === 'annotation:created' || event.type === 'annotation:priority' || event.type === 'annotation:resolved') {
+      void this.inbox.refresh()
+    }
+    if (event.type === 'annotation:created' && event.payload.pageUrl === location.href) void this.pending.sync()
     if (event.type === 'annotation:resolved') {
       this.pending.resolve(event.payload.id)
       this.message('批注已完成 · ' + event.payload.summary.slice(0, 90))
       this.ui.toast.classList.add('done')
     }
+  }
+
+  private hideRegression() {
+    this.regressionVersion++
+    window.clearTimeout(this.regressionTimer)
+    this.ui.regression.hidden = true
+  }
+
+  private async checkRegression(id: string) {
+    this.hideRegression()
+    const version = this.regressionVersion
+    try {
+      const data = await snapshots.timeline()
+      if (version !== this.regressionVersion) return
+      const pair = comparisonPair(data, id)
+      if (!pair) return
+      const issues = await snapshots.diff(...pair)
+      if (version !== this.regressionVersion || !issues.length || document.hidden) return
+      const { regression, button } = this.ui
+      regression.querySelector('span')!.textContent = '发现 ' + issues.length + ' 处疑似布局回归'
+      button('regression-review').onclick = () => this.review(id)
+      regression.hidden = false
+      this.regressionTimer = window.setTimeout(() => this.hideRegression(), 12_000)
+    } catch { /* The timeline remains available for manual comparison. */ }
   }
 
   private restored(backup: string) {
@@ -177,15 +225,40 @@ class RedlineStudio extends HTMLElement {
   private timeMachine() {
     if (this.busy) return
     if (this.panel.opened) return this.panel.close()
+    this.inbox.close()
     if (this.active) this.toggle()
     this.ui.dock.hidden = true
     this.panel.open()
   }
 
+  private review(id?: string) {
+    if (this.busy) return
+    this.hideRegression()
+    this.inbox.close()
+    if (this.active) this.toggle()
+    this.ui.dock.hidden = true
+    void this.panel.review(id)
+  }
+
+  private showInbox() {
+    if (this.busy) return
+    if (this.inbox.opened) return this.inbox.close()
+    this.panel.close()
+    if (this.panel.opened) return
+    if (this.active) this.toggle()
+    this.ui.dock.hidden = true
+    this.inbox.open()
+  }
+
   private key(e: KeyboardEvent) {
     if (this.panel.opened && !e.altKey) return this.panel.key(e)
+    if (this.inbox.opened && !e.altKey) return this.inbox.key(e)
     if (e.isComposing || e.repeat) return
-    if (e.altKey && (e.code === 'KeyT' || e.key.toLowerCase() === 't')) {
+    if (e.altKey && (e.code === 'KeyQ' || e.key.toLowerCase() === 'q')) {
+      e.preventDefault()
+      e.stopPropagation()
+      this.showInbox()
+    } else if (e.altKey && (e.code === 'KeyT' || e.key.toLowerCase() === 't')) {
       e.preventDefault()
       e.stopPropagation()
       this.timeMachine()
@@ -212,6 +285,7 @@ class RedlineStudio extends HTMLElement {
 
   private toggle() {
     if (this.busy) return
+    this.inbox.close()
     if (this.panel.opened) {
       this.panel.close()
       if (this.panel.opened) return

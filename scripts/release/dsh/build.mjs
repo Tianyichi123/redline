@@ -17,6 +17,10 @@ try {
     filter: path => !path.endsWith('.tgz'),
   })
   await writeFile(join(runtime, 'package.json'), '{"type":"module","private":true}\n')
+  const patch = join(bundle, 'cordis.patch.yml')
+  await writeFile(patch, (await readFile(patch, 'utf8'))
+    .replace('command: redline', 'command: npx')
+    .replace('args: ["--mcp-only"]', 'args: ["--yes", "--package=https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-cli-0.2.0.tgz", "redline", "--plugin"]'))
   const pkgFile = join(bundle, 'package.json')
   const pkg = JSON.parse(await readFile(pkgFile, 'utf8'))
   pkg.files.push('runtime')

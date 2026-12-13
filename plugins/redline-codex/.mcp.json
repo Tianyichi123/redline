@@ -1,8 +1,13 @@
 {
   "mcpServers": {
     "redline": {
-      "command": "redline",
-      "args": ["--mcp-only"]
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--package=https://github.com/Tianyichi123/redline/releases/download/v0.2.0/redline-cli-0.2.0.tgz",
+        "redline",
+        "--plugin"
+      ]
     }
   }
 }

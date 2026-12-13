@@ -1,4 +1,25 @@
-# Redline · Milestone 4 / 4 · v0.1.0
+# Redline · v0.2.0 · 三端整合版
+
+[中文安装与排错](docs/install.zh-CN.md) · [发行包](https://github.com/Tianyichi123/redline/releases/tag/v0.2.0) · [更新记录](CHANGELOG.md)
+
+双击整合包内的安装入口，选项目并确认。重启宿主后说「打开 Redline」。插件使用项目已有的前端服务。批注中心用 Alt+Q，红笔用 Alt+R，时光机用 Alt+T。Mac 使用 Option 代替 Alt。
+
+| 模块 | v0.2 接口与行为 |
+| --- | --- |
+| `packages/cli/src/setup.ts` | `redline setup [--root DIR] [--host codex\|dsh\|antigravity\|all] [--dry-run]`。未传路径时提供项目选择器。将运行时复制到用户目录下的 `.redline-plugin/0.2.0/`。自动模式跳过冲突并列出原因，显式安装遇冲突停止，已有配置保留。 |
+| `packages/cli/src/{doctor,wizard,demo}.ts` | `redline doctor [--json]` 核对项目、端口、前端、可见视口和三端配置。安装包内的 `redline demo` 内置临时示例和 Shift+D 对比。`redline wizard` 支持高级选项并直接使用当前 CLI 路径。 |
+| `packages/cli/src/preview.ts` | `--plugin` 在原有五个工具上增加 `open_redline({target?,open_browser?})`。仅允许本机目标，返回 `project`、`preview_url`、`target`、`reused`、`frontend_ready` 和 `instructions`。按项目复用会话，关闭时释放自己启动的代理。旧版 `--mcp-only` 和 HTTP 继续保持五个工具。 |
+| `packages/overlay/src/inbox.ts` | 搜索、筛选、优先级、交接文本、Markdown 与 JSON。通过 `GET /__redline/api/annotations/{id}/crop` 读取裁剪图。`PATCH /__redline/api/annotations/{id}/priority` 接收 `{"priority":"high"}`，可取 high、normal 或 low。缺省 normal，变更后发出 `annotation:priority`。 |
+| `packages/overlay/src/timemachine/` | 对比同一分支、页面、视口、DPR 与滚动位置的上一个视觉帧。新回归提示可打开详情并定位，也可手动选择任意两帧。 |
+| `scripts/release/unified.mjs` | 在 `pnpm build` 后执行 `node scripts/release/unified.mjs ../Redline-v0.2.0`。输出整合 ZIP、CLI、三个插件和校验值，另生成本地桌面送审候选包。 |
+
+### v0.2 验证 · 2026-12-13
+
+- 离线冻结锁文件安装、全仓类型检查、构建通过。22 个测试文件共 162 项通过。8 项冒烟测试通过，Overlay 为 145,593 字节，gzip 46,172 字节。原生 WS、Vite HMR 和恢复隔离测试通过。
+- Chrome 1440×950 与 390×844 实测圈改、剪贴板、导出、回归提示、对比定位、恢复备份，页面均无异常。Codex CLI 0.177.3 在隔离目录安装后通过真实 app-server 线程调用 `open_redline` 并验证 HTML 注入。DSH Web 实测挂载和侧栏，预览由测试单独启动。Antigravity CLI 1.5.30 严格校验通过。未调用外部模型，Windows 启动器未在 Windows 实机运行。
+- 已验证安装、重复安装和冲突处理。GitHub 发行和各宿主的公共市场审核互相独立。本地包与 GitHub 重新构建的包应分别使用同目录的校验值。
+
+## v0.1.0 历史记录 · Milestone 4 / 4
 
 **[v0.1.0 正式版](https://github.com/Tianyichi123/redline/releases/tag/v0.1.0)** · [更新记录](CHANGELOG.md) · [English](README.md) · [简体中文](README.zh-CN.md) · [8 秒实录](docs/demo.gif)。M1 透明代理、M2 红笔圈改和 M3 时光机与 MCP 共用同一套内核，M4 完成独立 CLI、三端接入、断线恢复和双语发布资料。GitHub Release 提供 CLI 安装包、源码和 SHA-256 校验文件。
 

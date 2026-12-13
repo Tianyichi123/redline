@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
-  AnnotationListSchema, AnnotationQuerySchema, AnnotationRequestSchema, ApiErrorSchema,
-  DomFingerprintSchema, LocateResponseSchema, WsMessageSchema, type WsMessage,
+  AnnotationIdSchema, AnnotationListSchema, AnnotationQuerySchema, AnnotationRequestSchema, ApiErrorSchema,
+  DomFingerprintSchema, LocateResponseSchema, PriorityUpdateSchema, WsMessageSchema, type WsMessage,
 } from '@redline/protocol'
 import { locateTargets } from '../locator/index.js'
 import { annotationStore, SubmissionConflict } from './store.js'
@@ -39,23 +39,56 @@ export function annotationApi(root: string, notify: (event: WsMessage) => void) 
       return fail(res, 403, 'Only local same-origin requests are allowed')
     }
     try {
+      const route = req.url!.split('?')[0]!
+      let priorityId: string | undefined
+      if (route.endsWith('/crop') || route.endsWith('/priority')) {
+        const allowed = route.endsWith('/crop') ? 'GET' : 'PATCH'
+        if (req.method !== allowed) {
+          res.setHeader('allow', allowed)
+          return fail(res, 405, 'Unsupported method')
+        }
+        const id = AnnotationIdSchema.safeParse(route.match(/^\/__redline\/api\/annotations\/([^/]+)\/(crop|priority)$/)?.[1])
+        if (!id.success || req.url !== route) return fail(res, 400, 'Invalid annotation ID')
+        if (allowed === 'GET') {
+          const record = await store.get(id.data).catch(() => null)
+          if (!record) return fail(res, 404, 'Unknown annotation')
+          const bytes = Buffer.from((await store.crop(record)).base64, 'base64')
+          res.writeHead(200, {
+            'content-type': 'image/png', 'content-length': bytes.length, 'cache-control': 'no-store',
+            'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin',
+          })
+          return res.end(bytes)
+        }
+        priorityId = id.data
+      }
       if (!locate && req.method === 'GET') {
         const params = new URL(req.url!, 'http://localhost').searchParams
         const query = AnnotationQuerySchema.safeParse(Object.fromEntries(params))
         if (!query.success || params.getAll('status').length > 1) return fail(res, 400, 'Invalid status')
         return json(res, 200, AnnotationListSchema.parse({ annotations: await store.list(query.data.status) }))
       }
-      if (req.method !== 'POST') {
+      if (!priorityId && req.method !== 'POST') {
         res.setHeader('allow', locate ? 'POST' : 'GET, POST')
         return fail(res, 405, 'Unsupported method')
       }
       if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] ?? '')) {
         return fail(res, 415, 'Expected application/json')
       }
-      const input = await body(req, locate ? 128 * 1024 : maxBytes)
+      const input = await body(req, priorityId ? 1024 : locate ? 128 * 1024 : maxBytes)
       if (input === undefined) {
         req.resume()
         return fail(res, 413, 'Request too large')
+      }
+      if (priorityId) {
+        const update = PriorityUpdateSchema.safeParse(input)
+        if (!update.success) return fail(res, 400, 'Invalid annotation priority')
+        const { priority } = update.data
+        const result = await store.setPriority(priorityId, priority)
+        if (!result) return fail(res, 404, 'Unknown annotation')
+        if (result.changed) {
+          notify(WsMessageSchema.parse({ type: 'annotation:priority', payload: { id: priorityId, priority } }))
+        }
+        return json(res, 200, result.record)
       }
       if (locate) {
         const target = DomFingerprintSchema.safeParse(input)
@@ -78,7 +111,7 @@ export function annotationApi(root: string, notify: (event: WsMessage) => void) 
       if (!created) return json(res, 200, record)
       const { id, createdAt, status, pageUrl } = record
       notify(WsMessageSchema.parse({ type: 'annotation:created', payload: {
-        id, createdAt, status, pageUrl, selector: record.targets[0]?.selector,
+        id, createdAt, status, pageUrl, priority: record.priority, selector: record.targets[0]?.selector,
       } }))
       return json(res, 201, record)
     } catch (error) {

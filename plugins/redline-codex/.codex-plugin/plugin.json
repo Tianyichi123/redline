@@ -1,12 +1,23 @@
 {
   "name": "redline-codex",
-  "version": "0.1.0",
-  "description": "读取红笔批注、核对源码并用快照验证网页改动。",
+  "version": "0.2.0",
+  "description": "在当前项目打开 Redline 预览，圈改界面、核对源码、对比修改前后的快照。",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Redline 红笔圈改",
     "shortDescription": "把网页上的红圈变成可核对的代码修改",
-    "category": "Developer Tools"
-  }
+    "category": "Developer Tools",
+    "defaultPrompt": [
+      "打开 Redline",
+      "按优先级处理我的红笔批注",
+      "对比最近两帧，检查布局变化"
+    ],
+    "brandColor": "#FF3B30"
+  },
+  "author": {
+    "name": "Tianyichi123",
+    "url": "https://github.com/Tianyichi123"
+  },
+  "homepage": "https://github.com/Tianyichi123/redline"
 }

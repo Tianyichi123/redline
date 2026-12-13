@@ -42,7 +42,7 @@ export class Studio {
     for (const item of await this.annotations.list('pending')) {
       const { base64, path } = await this.annotations.crop(item)
       annotations.push({
-        annotation_id: item.id,
+        annotation_id: item.id, priority: item.priority,
         user_note: item.strokes.filter((s) => s.type === 'note').map((s) => s.text).join('\n'),
         annotated_crop_image_path: path, annotated_crop_image_base64: base64,
         arrow_vector: item.strokes.find((s) => s.type === 'arrow')?.arrow_vector ?? null,

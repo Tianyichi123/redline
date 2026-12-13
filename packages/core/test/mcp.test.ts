@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -8,12 +8,13 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import {
   AcknowledgeOutputSchema, AnnotationIndexSchema, AnnotationRecordSchema, CaptureOutputSchema,
-  ListSnapshotsOutputSchema, PendingOutputSchema, RollbackOutputSchema, TimelineSchema, WsMessageSchema,
+  OpenPreviewOutputSchema, ListSnapshotsOutputSchema, PendingOutputSchema, RollbackOutputSchema, TimelineSchema, WsMessageSchema,
 } from '@redline/protocol'
 import { describe, expect, it } from 'vitest'
 import { WebSocket } from 'ws'
 import { annotation, project } from './annotation-fixtures.js'
-import { proxyFor } from './servers.js'
+import { inspectWorkspaceProxy } from '../src/index.js'
+import { upstream, proxyFor } from './servers.js'
 
 const names = ['get_pending_annotations', 'acknowledge_annotation', 'capture_visual_snapshot',
   'list_visual_snapshots', 'rollback_visual_snapshot']
@@ -114,6 +115,36 @@ describe.each(['stdio', 'http'])('official MCP client over %s', (transport) => {
     }
   }, 20_000)
 })
+
+it('opens a loopback preview on demand, shares it between plugin clients and closes only the owned session', async () => {
+  const root = await realpath(await project())
+  const app = await upstream((_req, res) => res.writeHead(200, { 'content-type': 'text/html' }).end('<body>Preview</body>'))
+  const clients = [1, 2].map(() => new Client({ name: 'plugin', version: '1' }))
+  const owner = clients[0]!, peer = clients[1]!
+  const cli = fileURLToPath(new URL('../../cli/dist/index.js', import.meta.url))
+  try {
+    for (const client of clients) await client.connect(new StdioClientTransport({
+      command: process.execPath, args: [cli, '--plugin', '--root', root],
+    }))
+    expect(await inspectWorkspaceProxy(root)).toBeUndefined()
+    for (const args of [{ root: '/' }, { target: 'https://example.org' }, { target: 'http://localhost:1234/a' }]) {
+      expect((await owner.callTool({ name: 'open_redline', arguments: args })).isError).toBe(true)
+    }
+    const open = async (client: Client) => OpenPreviewOutputSchema.parse(await call(client, 'open_redline', {
+      open_browser: false, target: app.url,
+    }))
+    const both = await Promise.all([open(owner), open(owner)])
+    const url = both[0]!.preview_url
+    expect(both.map(item => item.reused).sort()).toEqual([false, true])
+    expect(both[1]).toMatchObject({ project: root, preview_url: url, frontend_ready: true })
+    expect(await (await fetch(url)).text()).toContain('/__redline/overlay.js')
+    expect(await open(peer)).toMatchObject({ reused: true, preview_url: url })
+    await peer.close()
+    expect((await fetch(url)).status).toBe(200)
+    await owner.close()
+    await expect.poll(() => inspectWorkspaceProxy(root)).toBeUndefined()
+  } finally { await Promise.all(clients.map(client => client.close())) }
+}, 15000)
 
 it('can run stdio with no proxy and without creating a Git repository', async () => {
   const root = await project()

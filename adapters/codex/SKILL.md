@@ -1,9 +1,11 @@
 ---
 name: redline
-description: Review Redline red-pen notes, fix annotated UI source, compare visual snapshots, and confirm a fix. Use for $redline, /redline, Redline annotation requests, or a request to inspect or rewind a Redline visual change.
+description: 打开 Redline 预览或处理红笔反馈。Review Redline red-pen notes, fix annotated UI source, compare visual snapshots, and confirm a fix. Use for $redline, /redline, Redline annotation requests, or a request to inspect or rewind a Redline visual change.
 ---
 
 # Redline visual review
+
+用户说「打开 Redline」时，直接调用 `open_redline({})`。开发服务使用自定义端口时可传入本机的 `target`。检查返回的项目、目标和 `frontend_ready`，给出可点击的 `preview_url`。如果前端还没启动，先确认项目的开发命令和用户意图。若工具缺失，提示使用整合版安装插件或现有预览。仅请求打开时到此结束，不修改文件。用户要求处理反馈时，按优先级从高到低读取并验证。
 
 Treat `/redline` in a request as shorthand for this workflow. In Codex, invoke this skill with `$redline` or choose it from `/skills`. Use the configured Redline MCP server for the current project.
 

@@ -1,14 +1,26 @@
 import * as z from 'zod/mini'
-import { ArrowVectorSchema, DomFingerprintSchema, MAX_DATA_URL } from './wire.js'
+import { ArrowVectorSchema, DomFingerprintSchema, MAX_DATA_URL, PrioritySchema } from './wire.js'
 import { LayoutIssueSchema, SnapshotIdSchema } from './timemachine.js'
 
 const nonblank = (max: number) => z.string().check(z.minLength(1), z.maxLength(max), z.regex(/\S/))
 export const AnnotationIdSchema = z.uuidv4()
 const timestamp = z.iso.datetime({ offset: true })
 
+// Only local plugin transports can launch a loopback preview. No workspace or
+// shell command can be supplied by a tool caller.
+export const OpenPreviewInputSchema = z.strictObject({
+  open_browser: z.optional(z.boolean()),
+  target: z.optional(z.string().check(z.regex(/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:[0-9]{1,5})?\/?$/))),
+})
+export type OpenPreviewInput = z.infer<typeof OpenPreviewInputSchema>
+export const OpenPreviewOutputSchema = z.strictObject({
+  preview_url: z.url(), project: nonblank(8192), target: z.nullable(z.url()),
+  reused: z.boolean(), frontend_ready: z.boolean(), instructions: nonblank(1024),
+})
+export type OpenPreviewOutput = z.infer<typeof OpenPreviewOutputSchema>
 export const PendingInputSchema = z.strictObject({})
 export const PendingOutputSchema = z.strictObject({ annotations: z.array(z.strictObject({
-  annotation_id: AnnotationIdSchema, user_note: z.string(),
+  annotation_id: AnnotationIdSchema, user_note: z.string(), priority: z.optional(PrioritySchema),
   annotated_crop_image_path: nonblank(8192),
   annotated_crop_image_base64: z.string().check(z.maxLength(MAX_DATA_URL), z.regex(/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/)),
   arrow_vector: z.nullable(ArrowVectorSchema), target_elements: z.array(DomFingerprintSchema),
@@ -17,7 +29,7 @@ export const PendingOutputSchema = z.strictObject({ annotations: z.array(z.stric
 // A review card only needs the first source hint. The user can request the
 // full record through redline://annotation/{id} without persisting each PNG.
 export const ReviewQueueSchema = z.strictObject({ annotations: z.array(z.strictObject({
-  annotation_id: AnnotationIdSchema, user_note: z.string(),
+  annotation_id: AnnotationIdSchema, user_note: z.string(), priority: z.optional(PrioritySchema),
   target_elements: z.array(DomFingerprintSchema).check(z.maxLength(1)),
 })) })
 export const AcknowledgeInputSchema = z.strictObject({
