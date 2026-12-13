@@ -1,6 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Redline">
-  <rect width="80" height="80" rx="18" fill="#101116"/>
-  <path d="M17 59 23 42 50 15Q53 12 56 15L64 23Q67 26 64 29L37 56 20 62Z" fill="#ff453a"/>
-  <path d="m24 44 11 11-14 4z" fill="#ffe8e7"/>
-  <path d="M42 60H63M46 21l12 12" stroke="#f8f8ff" stroke-width="4" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="12" y1="4" x2="68" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#191B22"/>
+      <stop offset="1" stop-color="#0A0B0F"/>
+    </linearGradient>
+    <linearGradient id="red" x1="16" y1="62" x2="40" y2="12" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E62B22"/>
+      <stop offset="1" stop-color="#FF5447"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="78" height="78" rx="19" fill="url(#bg)" stroke="#333744" stroke-width="1.5"/>
+  <!-- White geometric italic R bowl & leg (clean gap beside the arrow head) -->
+  <path fill="#F5F6FA" d="M41.6 18.5H54c9.2 0 14.5 5.4 13.1 13.2-1 5.6-4.8 9.7-10.3 11.4l8.8 14.6h6.4l-2.3 7.3H57.4L47.3 47.2H36l2.4-7.6h12.3c4.7 0 7.7-2.2 8.4-6.1.7-3.8-1.6-6.2-6.2-6.2h-8.5z"/>
+  <!-- Red arrow-pencil stem -->
+  <path fill="url(#red)" d="M35.4 12.2 18.2 25.4h7.5L16.8 55l8.8 2.6 8.9-30.2h7.6z"/>
+  <!-- Pencil wood cone & crimson nib -->
+  <path fill="#F6CCC6" d="M16.8 55 13.7 66.2l11.9-8.6z"/>
+  <path fill="#FF4136" d="M14.7 62.6 13.7 66.2l3.1-2.2z"/>
+  <!-- Signature redline underline bar -->
+  <path fill="url(#red)" d="M29.4 58.6h14.4l2.9 6.4H27.6z"/>
 </svg>
