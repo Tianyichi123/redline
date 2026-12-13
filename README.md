@@ -3,7 +3,7 @@
   <p><strong>Visual Time-Machine &amp; Red-Pen to Code</strong></p>
   <p>Stop describing UI bugs in prose. Draw a red circle on your app, let your AI agent fix the exact line of code — with a visual time-machine to rewind any broken turn.</p>
   <p><img src="docs/badges.svg" width="426" alt="v0.1.0 · Node 22.14+ · MCP · Local first"></p>
-  <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">Quick start</a> · <a href="#connect-your-editor">Connect your editor</a> · <a href="PROGRESS.md">API reference</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.1.0">Download v0.1.0</a></p>
+  <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#quick-start">Quick start</a> · <a href="#connect-your-editor">Connect your editor</a> · <a href="PROGRESS.md">API reference</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.1.0">Download v0.1.0</a> · <a href="docs/install.zh-CN.md">Installation guide (中文)</a></p>
 </div>
 
 <!-- Release demo slot. Replace docs/demo.gif in place using the recording guide below. -->

@@ -3,7 +3,7 @@
   <p><strong>视觉时光机 · 红笔圈改代码</strong></p>
   <p>界面哪里不对，直接圈出来。让 AI 顺着红笔找到该改的那行代码，改坏了，就从视觉时光机回到上一帧。</p>
   <p><img src="docs/badges.svg" width="426" alt="v0.1.0 · Node 22.14+ · MCP · 本地优先"></p>
-  <p><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速上手">快速上手</a> · <a href="#接入编辑器">接入编辑器</a> · <a href="PROGRESS.md">API 参考</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.1.0">下载 v0.1.0</a></p>
+  <p><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#快速上手">快速上手</a> · <a href="#接入编辑器">接入编辑器</a> · <a href="PROGRESS.md">API 参考</a> · <a href="https://github.com/Tianyichi123/redline/releases/tag/v0.1.0">下载 v0.1.0</a> · <a href="docs/install.zh-CN.md">中文安装教程</a></p>
 </div>
 
 <!-- 首屏演示位。按下方说明重录后替换 docs/demo.gif 即可。 -->
