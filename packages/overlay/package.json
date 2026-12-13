@@ -1,0 +1,16 @@
+{
+  "name": "@redline/overlay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./bundle": "./dist/overlay.js"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=browser --target=es2020 --format=iife --minify --legal-comments=none --outfile=dist/overlay.js --loader:.css=text"
+  },
+  "devDependencies": {
+    "@redline/protocol": "workspace:*",
+    "esbuild": "^0.27.3"
+  }
+}

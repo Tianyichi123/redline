@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 116" role="img" aria-labelledby="title">
+  <title id="title">Redline · Visual time machine</title>
+  <defs>
+    <linearGradient id="plate" x2="0.7" y2="1"><stop stop-color="#252631"/><stop offset="1" stop-color="#0c0d12"/></linearGradient>
+    <linearGradient id="ink" x1="0" y1="1" x2=".8" y2="0"><stop stop-color="#fc3029"/><stop offset="1" stop-color="#ff6555"/></linearGradient>
+  </defs>
+  <rect x="10" y="5" width="460" height="106" rx="27" fill="url(#plate)" stroke="#393945"/>
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path stroke="#f2f2f6" d="M67 28a30 30 0 1 0 29 35M69 43v16l9 5"/>
+    <path stroke="url(#ink)" stroke-width="10" d="m50 75 47-47"/>
+    <path stroke="#ff4139" stroke-width="6" d="M83 83h27"/>
+  </g>
+  <g fill="none" stroke="#fafafa" stroke-linejoin="round" stroke-linecap="round" stroke-width="8">
+    <path d="M146 82V34h20c20 0 20 26 0 26h-20m18 0 17 22"/>
+    <path id="e" d="M225 76c-10 10-30 8-30-11s29-24 30-1h-28"/>
+    <path d="M270 33v49m0-17a15 17 0 1 0 0 .1M289 33v49m18-31v31m19 0V50m0 15c0-20 29-23 29-2v19"/>
+    <path d="M399 76c-10 10-30 8-30-11s29-24 30-1h-28"/>
+  </g>
+  <circle cx="307" cy="36" r="5" fill="#ff4b41"/>
+  <path fill="url(#ink)" d="m428 31 9 0-13 54h-9z"/>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "name": "@redline/cli",
+  "version": "0.1.0",
+  "description": "Annotate local web previews and rewind visual changes from your editor.",
+  "type": "module",
+  "engines": { "node": ">=22.14.0" },
+  "bin": { "redline": "./dist/index.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@redline/core": "workspace:*",
+    "@redline/overlay": "workspace:*",
+    "@redline/protocol": "workspace:*",
+    "esbuild": "^0.27.3",
+    "jsonc-parser": "^3.3.1",
+    "smol-toml": "^1.9.1"
+  }
+}

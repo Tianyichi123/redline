@@ -1,0 +1,36 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "jsx": "react-jsx",
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@redline/protocol": [
+        "./packages/protocol/src/index.ts"
+      ],
+      "@redline/core": [
+        "./packages/core/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "packages/**/*.ts",
+    "playground/src/**/*.ts",
+    "playground/src/**/*.tsx",
+    "playground/vite.config.ts",
+    "scripts/*.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": [
+    "**/dist",
+    "**/node_modules"
+  ]
+}
