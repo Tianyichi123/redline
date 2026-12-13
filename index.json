@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Redline",
+    "zh": "Redline 插件源"
+  },
+  "plugins": [
+    {
+      "name": "@redline/dsh",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCA4MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJSZWRsaW5lIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIxMiIgeTE9IjQiIHgyPSI2OCIgeTI9Ijc4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMxOTFCMjIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEEwQjBGIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyZWQiIHgxPSIxNiIgeTE9IjYyIiB4Mj0iNDAiIHkyPSIxMiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjRTYyQjIyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGNTQ0NyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9Ijc4IiBoZWlnaHQ9Ijc4IiByeD0iMTkiIGZpbGw9InVybCgjYmcpIiBzdHJva2U9IiMzMzM3NDQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPCEtLSBXaGl0ZSBnZW9tZXRyaWMgaXRhbGljIFIgYm93bCAmIGxlZyAoY2xlYW4gZ2FwIGJlc2lkZSB0aGUgYXJyb3cgaGVhZCkgLS0+CiAgPHBhdGggZmlsbD0iI0Y1RjZGQSIgZD0iTTQxLjYgMTguNUg1NGM5LjIgMCAxNC41IDUuNCAxMy4xIDEzLjItMSA1LjYtNC44IDkuNy0xMC4zIDExLjRsOC44IDE0LjZoNi40bC0yLjMgNy4zSDU3LjRMNDcuMyA0Ny4ySDM2bDIuNC03LjZoMTIuM2M0LjcgMCA3LjctMi4yIDguNC02LjEuNy0zLjgtMS42LTYuMi02LjItNi4yaC04LjV6Ii8+CiAgPCEtLSBSZWQgYXJyb3ctcGVuY2lsIHN0ZW0gLS0+CiAgPHBhdGggZmlsbD0idXJsKCNyZWQpIiBkPSJNMzUuNCAxMi4yIDE4LjIgMjUuNGg3LjVMMTYuOCA1NWw4LjggMi42IDguOS0zMC4yaDcuNnoiLz4KICA8IS0tIFBlbmNpbCB3b29kIGNvbmUgJiBjcmltc29uIG5pYiAtLT4KICA8cGF0aCBmaWxsPSIjRjZDQ0M2IiBkPSJNMTYuOCA1NSAxMy43IDY2LjJsMTEuOS04LjZ6Ii8+CiAgPHBhdGggZmlsbD0iI0ZGNDEzNiIgZD0iTTE0LjcgNjIuNiAxMy43IDY2LjJsMy4xLTIuMnoiLz4KICA8IS0tIFNpZ25hdHVyZSByZWRsaW5lIHVuZGVybGluZSBiYXIgLS0+CiAgPHBhdGggZmlsbD0idXJsKCNyZWQpIiBkPSJNMjkuNCA1OC42aDE0LjRsMi45IDYuNEgyNy42eiIvPgo8L3N2Zz4K",
+      "title": {
+        "en": "Redline",
+        "zh": "Redline 红笔圈改"
+      },
+      "description": {
+        "en": "Mark up local pages and compare UI changes inside the DSH sidebar.",
+        "zh": "侧栏圈改网页、定位源码、批量处理批注，按会话隔离视觉快照和回滚。"
+      },
+      "author": "Tianyichi123",
+      "homepage": "https://github.com/Tianyichi123/redline",
+      "repository": {
+        "url": "https://github.com/Tianyichi123/redline",
+        "directory": "adapters/dsh"
+      },
+      "versions": [
+        {
+          "version": "0.3.0",
+          "publishTimestamp": 1797170896,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Tianyichi123/redline",
+            "commit": "772d472bc39c07aa154c5a9f0486c79ef9c8be0a"
+          }
+        },
+        {
+          "version": "0.2.1",
+          "publishTimestamp": 1797147865,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Tianyichi123/redline",
+            "commit": "f43fa83d948ea3545d6b0e1976881a87418be63c"
+          }
+        }
+      ]
+    }
+  ]
+}
